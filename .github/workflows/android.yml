@@ -1,0 +1,109 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: 安装 SDK 组件
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+          echo "NDK: $(ls $ANDROID_SDK_ROOT/ndk)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            /tmp/aeroflora-cache
+          key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: 取 libnode 运行时
+        run: bash scripts/fetch-libnode.sh
+
+      - name: 打一束花（上游内核）
+        run: bash scripts/make-bouquet.sh
+
+      - name: 还原签名密钥
+        env:
+          KS_B64: ${{ secrets.AEROFLORA_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "缺少仓库密钥 AEROFLORA_KEYSTORE_B64：签名是唯一不可再生的东西，不会临时生成新的。" >&2
+            exit 1
+          fi
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/aeroflora.jks"
+          keytool -list -keystore "$RUNNER_TEMP/aeroflora.jks" -storepass "${{ secrets.AEROFLORA_STORE_PASSWORD }}" | tail -2
+
+      - name: 构建 APK
+        env:
+          AEROFLORA_KEYSTORE: ${{ runner.temp }}/aeroflora.jks
+          AEROFLORA_STORE_PASSWORD: ${{ secrets.AEROFLORA_STORE_PASSWORD }}
+          AEROFLORA_KEY_ALIAS: ${{ secrets.AEROFLORA_KEY_ALIAS }}
+          AEROFLORA_KEY_PASSWORD: ${{ secrets.AEROFLORA_KEY_PASSWORD }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
+
+      - name: 校验产物（缺一不可）
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
+          for need in "lib/arm64-v8a/libnode.so" "lib/arm64-v8a/libc++_shared.so" "lib/arm64-v8a/libaeroflora_node.so" "assets/kernel/bouquet.zip"; do
+            unzip -l "$APK" | grep -q "$need" || { echo "APK 内缺少：$need" >&2; exit 1; }
+            echo "  ✓ $need"
+          done
+          # 架构检查：拒绝混入其它 ABI
+          if unzip -l "$APK" | grep -E "lib/(armeabi|x86)" ; then
+            echo "APK 里混入了非 arm64 ABI" >&2; exit 1
+          fi
+          # 签名指纹校验：必须与登记的一致，防止误用别的密钥
+          FP=$(apksigner verify --print-certs "$APK" 2>/dev/null | grep -m1 "SHA-256" | awk -F': ' '{print $2}')
+          echo "SHA-256: $FP"
+          echo "$FP" | grep -qi "^00:05:dd:67" || { echo "签名指纹与登记值不符：$FP" >&2; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aeroflora-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 14
+
+      - name: 发布
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Aeroflora 构建 ${{ github.run_number }}
+          body: |
+            内核：${{ env.ST_TAG || '1.19.1' }}（上游 SillyTavern release）
+            运行：Aeroflora 外壳 + Node 22.23.2
+            目标：arm64-v8a，Android 8.0+
+          files: |
+            app/build/outputs/apk/release/*.apk

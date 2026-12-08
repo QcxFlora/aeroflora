@@ -1,0 +1,14 @@
+# 构建产物
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+
+# 签名与凭证：绝不入库
+keystore/
+
+# 体积巨大的二进制，由 scripts/ 拉取，不随仓库走
+app/src/main/jniLibs/*/libnode.so
+app/src/main/jniLibs/*/libc++_shared.so
+app/src/main/assets/kernel/bouquet.zip
