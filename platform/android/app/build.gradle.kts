@@ -98,7 +98,12 @@ kotlin {
     }
 
     packaging {
-        jniLibs { useLegacyPackaging = true }
+        jniLibs {
+            useLegacyPackaging = true
+            // 只出 arm64：其余 ABI 目录里残留的 libdartjni.so 一并剔掉，
+            // 避免装上后体积白涨、也避免"以为支持 32 位"的误解
+            excludes += setOf("lib/armeabi-v7a/**", "lib/x86_64/**")
+        }
         resources { excludes += setOf("META-INF/*.kotlin_module") }
     }
 

@@ -95,8 +95,28 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    /**
+     * Flutter 会把 pubspec 里声明的资源放到 assets/flutter_assets/ 下，
+     * 直接用 assets.open("assets/...") 会找不到。两条路径都试，
+     * 都失败就明确报错（错误信息里带候选路径，便于定位）。
+     */
+    private fun openAsset(path: String): java.io.InputStream {
+        val candidates = listOf(path, "flutter_assets/$path")
+        for (c in candidates) {
+            try {
+                return assets.open(c)
+            } catch (_: java.io.FileNotFoundException) {
+                // 换下一个候选路径，这是预期分支，不是吞异常
+            }
+        }
+        throw IOException(
+            "APK 内找不到资源：$path。已尝试：${candidates.joinToString("、")}。" +
+                "请确认 pubspec.yaml 的 assets 声明与打包步骤。"
+        )
+    }
+
     private fun extract(assetPath: String, destDir: File) {
-        assets.open(assetPath).use { raw -> extractStream(raw, destDir, assetPath) }
+        openAsset(assetPath).use { raw -> extractStream(raw, destDir, assetPath) }
     }
 
     private fun extractStream(raw: java.io.InputStream, destDir: File, label: String) {
