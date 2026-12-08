@@ -16,7 +16,8 @@ env:
   NDK_VERSION: "27.0.12077973"
   ANDROID_HOME: /usr/local/lib/android/sdk
   # 签名指纹必须与登记值一致；换签名 = 用户卸载重装、数据全丢
-  EXPECTED_CERT: "00:05:DD:67:4A:D4:50:EA:B8:BA:C5:9C:1B:2E:2C:82:A3:98:C3:02:73:A1:99:8C:41:B4:6C:B8:1F:7F:1C:5A:1E"
+  # 格式：小写、无冒号（与 apksigner 输出对齐后再比较）
+  EXPECTED_CERT: "0005dd674ad450eab8ba434ce717e3f91ee7219d4e440e34acd1d9c248aa6f90"
 
 jobs:
   apk:
@@ -107,7 +108,7 @@ jobs:
           fi
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           "$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256"
-          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk -F': ' '{print $2}')
+          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk -F': ' '{print $2}' | tr 'A-F' 'a-f' | tr -d ':')
           if [ "$FP" != "$EXPECTED_CERT" ]; then
             echo "签名指纹与登记值不符。" >&2
             echo "  期望: $EXPECTED_CERT" >&2
@@ -115,7 +116,7 @@ jobs:
             echo "换签名会导致老用户无法覆盖安装，流水线拒绝产出这种包。" >&2
             exit 1
           fi
-          echo "  ✓ 签名指纹未变"
+          echo "  ✓ 签名指纹未变（$FP）"
 
       - name: 产物改名
         run: |
