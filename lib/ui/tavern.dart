@@ -8,6 +8,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../theme/fluent.dart';
+import '../theme/tokens.g.dart';
 
 /// 酒馆页面：整页由渲染层接管（tokens.css + fluent.css + fluent.js 在文档开始前注入）。
 /// 注入必须在 DOM 构建前完成，否则用户会先看到酒馆自己的样式闪一下。
