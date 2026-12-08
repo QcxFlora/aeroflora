@@ -69,6 +69,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // 显式关闭资源裁剪：否则 AGP 会报 "Removing unused resources requires
+            // unused code shrinking to be turned on"，构建直接失败。
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("release")
         }
     }
