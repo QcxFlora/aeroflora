@@ -24,12 +24,28 @@ p = pathlib.Path('android/settings.gradle.kts')
 s = p.read_text()
 new, n = re.subn(
     r'id\("com\.android\.application"\)\s+version\s+"[^"]+"',
-    'id("com.android.application") version "8.9.2"', s)
+    'id("com.android.application") version "9.1.1"', s)
 if n != 1:
     sys.exit(f"settings.gradle.kts 里没找到唯一的 AGP 版本行（匹配 {n} 处），无法固定")
 p.write_text(new)
 print("AGP 已固定为 8.9.2")
 PIN
+
+echo "==> patch-inappwebview：AGP 9 移除了 proguard-android.txt，改用 proguard-android-optimize.txt"
+PLUGIN_GRADLE=$(ls -d "$HOME"/.pub-cache/hosted/pub.dev/flutter_inappwebview_android-*/android/build.gradle 2>/dev/null | head -1)
+if [ -z "$PLUGIN_GRADLE" ]; then
+  echo "找不到 flutter_inappwebview_android 的 build.gradle，无法打补丁" >&2
+  exit 1
+fi
+if grep -q "proguard-android.txt" "$PLUGIN_GRADLE"; then
+  sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$PLUGIN_GRADLE"
+  echo "  已修补：$PLUGIN_GRADLE"
+elif ! grep -q "proguard-android-optimize.txt" "$PLUGIN_GRADLE"; then
+  echo "插件里既没有 proguard-android.txt 也没有 optimize 版本，脚本假设已过期，需人工确认" >&2
+  exit 1
+else
+  echo "  无需修补（已是 optimize 版本）"
+fi
 
 echo "==> 覆盖宿主文件"
 cp platform/android/app/build.gradle.kts android/app/build.gradle.kts
