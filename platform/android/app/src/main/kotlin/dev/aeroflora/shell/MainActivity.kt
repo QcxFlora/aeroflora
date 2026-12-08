@@ -1,0 +1,109 @@
+package dev.aeroflora.shell
+
+import android.os.Handler
+import android.os.Looper
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.IOException
+import java.util.zip.ZipInputStream
+
+/**
+ * 原生宿主只做两件事：加载 libnode、把内核包解到指定目录。
+ * 版本管理、端口选择、健康检查都在 Dart 里，桌面端可以复用同一套逻辑。
+ */
+class MainActivity : FlutterActivity() {
+
+    private val channelName = "dev.aeroflora/host"
+    private val main = Handler(Looper.getMainLooper())
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "loadNode" -> try {
+                        NodeBridge.ensureLoaded().getOrThrow()
+                        result.success(null)
+                    } catch (t: Throwable) {
+                        result.error(
+                            "node_load",
+                            "libnode.so 加载失败：${t.message}。请确认 APK 内含 arm64-v8a/libnode.so 与 libc++_shared.so",
+                            null
+                        )
+                    }
+
+                    "startNode" -> {
+                        val argv = call.argument<List<String>>("argv")
+                        val cwd = call.argument<String>("cwd")
+                        val env = call.argument<List<String>>("env")
+                        if (argv == null || cwd == null || env == null) {
+                            result.error("bad_args", "startNode 需要 argv/cwd/env", null)
+                            return@setMethodCallHandler
+                        }
+                        val envMap = env.mapNotNull { kv ->
+                            val i = kv.indexOf('=')
+                            if (i <= 0) null else kv.substring(0, i) to kv.substring(i + 1)
+                        }.toMap()
+                        val rc = NodeBridge.start(argv, cwd, envMap)
+                        result.success(rc)
+                    }
+
+                    "extractKernel" -> {
+                        val asset = call.argument<String>("asset")
+                        val dest = call.argument<String>("dest")
+                        if (asset == null || dest == null) {
+                            result.error("bad_args", "extractKernel 需要 asset/dest", null)
+                            return@setMethodCallHandler
+                        }
+                        Thread {
+                            try {
+                                extract(asset, File(dest))
+                                main.post { result.success(null) }
+                            } catch (t: Throwable) {
+                                main.post { result.error("extract_failed", t.message, null) }
+                            }
+                        }.start()
+                    }
+
+                    "logPath" ->
+                        result.success(File(filesDir, "logs/node.log").absolutePath)
+
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun extract(assetPath: String, destDir: File) {
+        if (!destDir.exists() && !destDir.mkdirs()) {
+            throw IOException("无法创建目录：${destDir.absolutePath}")
+        }
+        val canonicalDest = destDir.canonicalPath + File.separator
+
+        assets.open(assetPath).use { raw ->
+            ZipInputStream(raw.buffered(1 shl 16)).use { zip ->
+                var entry = zip.nextEntry
+                var count = 0
+                while (entry != null) {
+                    val out = File(destDir, entry.name)
+                    // 防目录穿越：解压目标必须仍在 dest 内
+                    if (!out.canonicalPath.startsWith(canonicalDest)) {
+                        throw IOException("内核包含非法路径：${entry.name}")
+                    }
+                    if (entry.isDirectory) {
+                        out.mkdirs()
+                    } else {
+                        out.parentFile?.mkdirs()
+                        out.outputStream().buffered(1 shl 16).use { zip.copyTo(it, 1 shl 16) }
+                    }
+                    zip.closeEntry()
+                    count++
+                    entry = zip.nextEntry
+                }
+                if (count == 0) throw IOException("内核包为空：$assetPath")
+            }
+        }
+    }
+}

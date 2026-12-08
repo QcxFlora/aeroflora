@@ -390,3 +390,69 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+
+/* ===== 按实测修复（值来自 getComputedStyle，不是猜的）===== */
+/* 1) 酒馆把 .mes 宽度写死，加外边距必溢出：改成自适应宽度 */
+#chat .mes {
+  width: auto !important;
+  max-width: none !important;
+  margin: var(--fl-space-s) var(--fl-space-m) !important;
+  box-sizing: border-box !important;
+}
+/* 2) 顶栏图标按钮：去掉填充块，只保留 hover 反馈（WinUI 的图文按钮就是无底色） */
+#top-settings-holder .drawer-toggle,
+#top-bar .drawer-toggle,
+.drawer-toggle {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--fl-radius-control) !important;
+  box-shadow: none !important;
+}
+#top-settings-holder .drawer-toggle:hover,
+.drawer-toggle:hover {
+  background: var(--fl-controlFillHover) !important;
+}
+/* 3) 酒馆在窄屏隐藏头像：这里恢复，Fluent 的会话行需要头像锚点 */
+.mesAvatarWrapper, .mesAvatarWrapper .avatar {
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  flex: 0 0 32px !important;
+}
+.mesAvatarWrapper .avatar img {
+  width: 32px !important; height: 32px !important;
+  border-radius: 50% !important; object-fit: cover !important;
+}
+/* 4) 用户消息与角色消息做出层级差（WinUI 用底色深浅，不用左右对齐） */
+#chat .mes[is_user="true"] {
+  background: var(--fl-layer) !important;
+}
+#chat .mes[is_user="true"] .ch_name { color: var(--fl-textSecondary) !important; }
+
+/* ===== 顶栏命令栏：WinUI 的图标按钮是"无底色、悬停才浮出"，绝不带填充块 ===== */
+#top-settings-holder,
+#top-settings-holder .drawer,
+#top-settings-holder .drawer-toggle,
+#top-settings-holder .drawer-icon {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#top-settings-holder .drawer-toggle {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 2px !important;
+  padding: 0 !important;
+  border-radius: var(--fl-radius-control) !important;
+}
+#top-settings-holder .drawer-toggle:hover {
+  background: var(--fl-controlFillHover) !important;
+  border-radius: var(--fl-radius-control) !important;
+}
+/* 图标本身不许有边框/底色，避免再次出现"瓷砖"观感 */
+#top-settings-holder .drawer-toggle * {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

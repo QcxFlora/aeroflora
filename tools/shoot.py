@@ -60,27 +60,16 @@ def main() -> None:
         }""")
 
         # 点一张真实角色卡进入对话（不伪造 DOM，否则截出来的不是真实布局）
-        # 先展开角色面板，再点第一张卡
-        for opener in ("#rightNavDrawerIcon", ".drawer-icon.fa-address-card",
-                       "#right-nav-panel-toggle", "[title*=\"Character\"]"):
-            loc = page.locator(opener)
-            if loc.count():
-                try:
-                    loc.first.click(timeout=3000)
-                    page.wait_for_timeout(600)
-                    break
-                except Exception:
-                    continue
-        for sel in (".character_select", "#rm_print_characters_block .avatar", "#avatar_div .avatar"):
-            loc = page.locator(sel)
-            if loc.count():
-                try:
-                    loc.first.click(timeout=4000)
-                    page.wait_for_timeout(2500)
-                    break
-                except Exception:
-                    continue
-        page.wait_for_selector(".mes", state="attached", timeout=30000)
+        # 用酒馆自己的接口打开对话（不点 UI，避免点到编辑页）
+        page.evaluate("""async () => {
+          const ctx = window.SillyTavern?.getContext?.();
+          if (!ctx) throw new Error('SillyTavern 上下文不可用');
+          const ch = ctx.characters?.[0];
+          if (!ch) throw new Error('没有角色卡');
+          await ctx.selectCharacterById(ch.avatar || 0);
+        }""")
+        page.wait_for_timeout(2500)
+        page.wait_for_selector("#chat .mes", state="attached", timeout=30000)
 
         page.add_style_tag(content=(SKIN / "tokens.css").read_text())
         page.add_style_tag(content=(SKIN / "fluent.css").read_text())

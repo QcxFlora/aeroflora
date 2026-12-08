@@ -7,7 +7,7 @@ build/
 analysis_package_imports.log
 
 # 由 scripts/assemble-android.sh 生成，不入库
-android/
+/android/
 
 # 大体积二进制，由脚本拉取
 assets/kernel/bouquet.zip

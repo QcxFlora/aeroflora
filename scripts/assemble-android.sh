@@ -14,6 +14,9 @@ if [ ! -d android ]; then
   flutter create --platforms=android --org dev.aeroflora --project-name aeroflora .
 fi
 
+# flutter create 会塞一个引用 MyApp 的模板测试，与我们的入口不符，直接删掉
+rm -f test/widget_test.dart
+
 echo "==> 覆盖宿主文件"
 cp platform/android/app/build.gradle.kts android/app/build.gradle.kts
 cp platform/android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml

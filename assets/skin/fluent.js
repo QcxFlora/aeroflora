@@ -15,7 +15,7 @@
     ['[role="menu"], [role="listbox"], [role="tooltip"], .options, .list-group', 'menu'],
     ['input[type="checkbox"][role="switch"], .toggle', 'toggle'],
     ['input[type="range"]', 'slider'],
-    ['input[type="button"], input[type="submit"], input[type="reset"], button, [role="button"], .menu_button, .menu_button_icon, .interactable', 'button'],
+    ['input[type="button"], input[type="submit"], input[type="reset"], button, [role="button"], .menu_button, .menu_button_icon', 'button'],
     ['input[type="checkbox"], input[type="radio"]', 'check'],
     ['select, textarea, [contenteditable="true"], input:not([type])', 'input'],
     ['[role="menuitem"], [role="option"], [role="tab"], li', 'row'],
