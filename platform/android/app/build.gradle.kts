@@ -61,7 +61,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+// Gradle 8.14 + Kotlin 2.2 起 kotlinOptions 已废弃并被当作错误，改用 compilerOptions DSL
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
 
     externalNativeBuild {
         cmake {
