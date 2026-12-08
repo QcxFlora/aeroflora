@@ -17,6 +17,20 @@ fi
 # flutter create 会塞一个引用 MyApp 的模板测试，与我们的入口不符，直接删掉
 rm -f test/widget_test.dart
 
+echo "==> pin-agp：固定 AGP 8.x（插件 flutter_inappwebview 6.1.5 仍用 proguard-android.txt，AGP 9 已移除）"
+python3 - <<'PIN'
+import re, pathlib, sys
+p = pathlib.Path('android/settings.gradle.kts')
+s = p.read_text()
+new, n = re.subn(
+    r'id\("com\.android\.application"\)\s+version\s+"[^"]+"',
+    'id("com.android.application") version "8.9.2"', s)
+if n != 1:
+    sys.exit(f"settings.gradle.kts 里没找到唯一的 AGP 版本行（匹配 {n} 处），无法固定")
+p.write_text(new)
+print("AGP 已固定为 8.9.2")
+PIN
+
 echo "==> 覆盖宿主文件"
 cp platform/android/app/build.gradle.kts android/app/build.gradle.kts
 cp platform/android/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
