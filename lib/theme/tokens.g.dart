@@ -33,6 +33,11 @@ class FluentTokens {
     required this.focusOuter,
     required this.focusInner,
     required this.selection,
+    required this.acrylicTint,
+    required this.acrylicTintThin,
+    required this.acrylicStroke,
+    required this.wallpaperA,
+    required this.wallpaperB,
   });
 
   final Color mica;
@@ -65,72 +70,87 @@ class FluentTokens {
   final Color focusOuter;
   final Color focusInner;
   final Color selection;
+  final Color acrylicTint;
+  final Color acrylicTintThin;
+  final Color acrylicStroke;
+  final Color wallpaperA;
+  final Color wallpaperB;
 }
 
 const lightTokens = FluentTokens(
-  mica: Color(0xFFF3F3F3),
-  micaAlt: Color(0xFFEDEDED),
-  layer: Color(0x80FFFFFF),
-  cardFill: Color(0xB2FFFFFF),
-  cardStroke: Color(0x0F000000),
-  flyoutFill: Color(0xB8FCFCFC),
-  flyoutStroke: Color(0x0F000000),
-  smoke: Color(0x4C000000),
-  textPrimary: Color(0xE4000000),
-  textSecondary: Color(0x9E000000),
-  textTertiary: Color(0x73000000),
+  mica: Color(0xFFFFFFFF),
+  micaAlt: Color(0xFFF2F2F2),
+  layer: Color(0x08000000),
+  cardFill: Color(0xFFFFFFFF),
+  cardStroke: Color(0xFFE5E5E5),
+  flyoutFill: Color(0xE6FFFFFF),
+  flyoutStroke: Color(0x1F000000),
+  smoke: Color(0x66000000),
+  textPrimary: Color(0xFF000000),
+  textSecondary: Color(0xFF6E6E6E),
+  textTertiary: Color(0xFF767676),
   textDisabled: Color(0x5C000000),
   textOnAccent: Color(0xFFFFFFFF),
-  controlFill: Color(0xB2FFFFFF),
-  controlFillHover: Color(0x80F9F9F9),
-  controlFillPressed: Color(0x4CF9F9F9),
-  controlStroke: Color(0x0F000000),
-  controlStrokeStrong: Color(0x29000000),
-  controlFillDisabled: Color(0x4CF9F9F9),
+  controlFill: Color(0xFFE1E1E1),
+  controlFillHover: Color(0xFFE5F1FB),
+  controlFillPressed: Color(0xFFCCE4F7),
+  controlStroke: Color(0xFFADADAD),
+  controlStrokeStrong: Color(0xFF7A7A7A),
+  controlFillDisabled: Color(0xFFF2F2F2),
   accent: Color(0xFF0078D4),
-  accentHover: Color(0xFF0067B8),
+  accentHover: Color(0xFF106EBE),
   accentPressed: Color(0xFF005A9E),
-  accentText: Color(0xFF003E92),
-  success: Color(0xFF0F7B0F),
-  caution: Color(0xFF9D5D00),
-  critical: Color(0xFFC42B1C),
-  divider: Color(0x14000000),
-  focusOuter: Color(0xE6000000),
+  accentText: Color(0xFF005A9E),
+  success: Color(0xFF107C10),
+  caution: Color(0xFF767676),
+  critical: Color(0xFFE81123),
+  divider: Color(0xFFE5E5E5),
+  focusOuter: Color(0xFF000000),
   focusInner: Color(0xFFFFFFFF),
-  selection: Color(0x470078D4),
+  selection: Color(0x4C0078D4),
+  acrylicTint: Color(0xB8FCFCFC),
+  acrylicTintThin: Color(0x8CFCFCFC),
+  acrylicStroke: Color(0x1A000000),
+  wallpaperA: Color(0xFF0A5FA8),
+  wallpaperB: Color(0xFF1B3B67),
 );
 
 const darkTokens = FluentTokens(
-  mica: Color(0xFF202020),
-  micaAlt: Color(0xFF272727),
-  layer: Color(0x4C3A3A3A),
-  cardFill: Color(0x4C3A3A3A),
-  cardStroke: Color(0x17FFFFFF),
-  flyoutFill: Color(0xB82C2C2C),
-  flyoutStroke: Color(0x17FFFFFF),
-  smoke: Color(0x4C000000),
+  mica: Color(0xFF000000),
+  micaAlt: Color(0xFF1F1F1F),
+  layer: Color(0x0DFFFFFF),
+  cardFill: Color(0xFF1F1F1F),
+  cardStroke: Color(0x1AFFFFFF),
+  flyoutFill: Color(0xE61F1F1F),
+  flyoutStroke: Color(0x24FFFFFF),
+  smoke: Color(0x99000000),
   textPrimary: Color(0xFFFFFFFF),
-  textSecondary: Color(0xC4FFFFFF),
-  textTertiary: Color(0x87FFFFFF),
+  textSecondary: Color(0xFFA6A6A6),
+  textTertiary: Color(0xFF8C8C8C),
   textDisabled: Color(0x5CFFFFFF),
-  textOnAccent: Color(0xFF000000),
-  controlFill: Color(0x0FFFFFFF),
-  controlFillHover: Color(0x14FFFFFF),
-  controlFillPressed: Color(0x0AFFFFFF),
-  controlStroke: Color(0x17FFFFFF),
-  controlStrokeStrong: Color(0x8AFFFFFF),
-  controlFillDisabled: Color(0x0AFFFFFF),
-  accent: Color(0xFF60CDFF),
-  accentHover: Color(0xFF4CC2FF),
-  accentPressed: Color(0xFF3AB0F0),
-  accentText: Color(0xFF99EBFF),
+  textOnAccent: Color(0xFFFFFFFF),
+  controlFill: Color(0xFF333333),
+  controlFillHover: Color(0xFF3F3F3F),
+  controlFillPressed: Color(0xFF2B2B2B),
+  controlStroke: Color(0xFF5A5A5A),
+  controlStrokeStrong: Color(0xFF8A8A8A),
+  controlFillDisabled: Color(0xFF1F1F1F),
+  accent: Color(0xFF0078D4),
+  accentHover: Color(0xFF1E88E5),
+  accentPressed: Color(0xFF005A9E),
+  accentText: Color(0xFF4CC2FF),
   success: Color(0xFF6CCB5F),
-  caution: Color(0xFFFCE100),
-  critical: Color(0xFFFF99A4),
-  divider: Color(0x14FFFFFF),
-  focusOuter: Color(0xE6FFFFFF),
+  caution: Color(0xFFC8C8C8),
+  critical: Color(0xFFFF6B6B),
+  divider: Color(0x1AFFFFFF),
+  focusOuter: Color(0xFFFFFFFF),
   focusInner: Color(0xFF000000),
-  selection: Color(0x4C60CDFF),
+  selection: Color(0x660078D4),
+  acrylicTint: Color(0xB81F1F1F),
+  acrylicTintThin: Color(0x8C1F1F1F),
+  acrylicStroke: Color(0x1FFFFFFF),
+  wallpaperA: Color(0xFF0B2A45),
+  wallpaperB: Color(0xFF000000),
 );
 
 class FluentTypo {
@@ -146,12 +166,12 @@ const typoBodyStrong = FluentTypo(14.0, 20.0, 600.0);
 const typoSubtitle = FluentTypo(20.0, 28.0, 600.0);
 const typoTitle = FluentTypo(28.0, 36.0, 600.0);
 const typoTitleLarge = FluentTypo(40.0, 52.0, 600.0);
-const typoDisplay = FluentTypo(68.0, 92.0, 600.0);
+const typoDisplay = FluentTypo(68.0, 92.0, 300.0);
 
 class FluentDim {
-  static const double radiusSmall = 2.0;
-  static const double radiusControl = 4.0;
-  static const double radiusOverlay = 8.0;
+  static const double radiusSmall = 0.0;
+  static const double radiusControl = 2.0;
+  static const double radiusOverlay = 2.0;
   static const double radiusPill = 999.0;
   static const double spaceXs = 4.0;
   static const double spaceS = 8.0;
@@ -163,5 +183,5 @@ class FluentDim {
   static const double controlHeight = 32.0;
   static const double titleBar = 48.0;
   static const double navWidth = 280.0;
-  static const double listRow = 40.0;
+  static const double listRow = 48.0;
 }

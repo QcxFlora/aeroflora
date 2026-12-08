@@ -68,6 +68,25 @@ class MainActivity : FlutterActivity() {
                         }.start()
                     }
 
+                    "extractZip" -> {
+                        val path = call.argument<String>("path")
+                        val dest = call.argument<String>("dest")
+                        if (path == null || dest == null) {
+                            result.error("bad_args", "extractZip 需要 path/dest", null)
+                            return@setMethodCallHandler
+                        }
+                        Thread {
+                            try {
+                                val zip = File(path)
+                                if (!zip.isFile) throw IOException("内核包不存在：$path")
+                                zip.inputStream().use { extractStream(it, File(dest), path) }
+                                main.post { result.success(null) }
+                            } catch (t: Throwable) {
+                                main.post { result.error("extract_failed", t.message, null) }
+                            }
+                        }.start()
+                    }
+
                     "logPath" ->
                         result.success(File(filesDir, "logs/node.log").absolutePath)
 
@@ -77,33 +96,35 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun extract(assetPath: String, destDir: File) {
+        assets.open(assetPath).use { raw -> extractStream(raw, destDir, assetPath) }
+    }
+
+    private fun extractStream(raw: java.io.InputStream, destDir: File, label: String) {
         if (!destDir.exists() && !destDir.mkdirs()) {
             throw IOException("无法创建目录：${destDir.absolutePath}")
         }
         val canonicalDest = destDir.canonicalPath + File.separator
 
-        assets.open(assetPath).use { raw ->
-            ZipInputStream(raw.buffered(1 shl 16)).use { zip ->
-                var entry = zip.nextEntry
-                var count = 0
-                while (entry != null) {
-                    val out = File(destDir, entry.name)
-                    // 防目录穿越：解压目标必须仍在 dest 内
-                    if (!out.canonicalPath.startsWith(canonicalDest)) {
-                        throw IOException("内核包含非法路径：${entry.name}")
-                    }
-                    if (entry.isDirectory) {
-                        out.mkdirs()
-                    } else {
-                        out.parentFile?.mkdirs()
-                        out.outputStream().buffered(1 shl 16).use { zip.copyTo(it, 1 shl 16) }
-                    }
-                    zip.closeEntry()
-                    count++
-                    entry = zip.nextEntry
+        ZipInputStream(raw.buffered(1 shl 16)).use { zip ->
+            var entry = zip.nextEntry
+            var count = 0
+            while (entry != null) {
+                val out = File(destDir, entry.name)
+                // 防目录穿越：解压目标必须仍在 dest 内
+                if (!out.canonicalPath.startsWith(canonicalDest)) {
+                    throw IOException("内核包含非法路径：${entry.name}")
                 }
-                if (count == 0) throw IOException("内核包为空：$assetPath")
+                if (entry.isDirectory) {
+                    out.mkdirs()
+                } else {
+                    out.parentFile?.mkdirs()
+                    out.outputStream().buffered(1 shl 16).use { zip.copyTo(it, 1 shl 16) }
+                }
+                zip.closeEntry()
+                count++
+                entry = zip.nextEntry
             }
+            if (count == 0) throw IOException("内核包为空：$label")
         }
     }
 }

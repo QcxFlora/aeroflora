@@ -93,6 +93,10 @@ def main() -> None:
         )
     for k, v in data["motion"].items():
         lines.append(f"  --fl-motion-{k}: {v};")
+    for k, v in data.get("material", {}).items():
+        if k == "note":
+            continue
+        lines.append(f"  --fl-material-{k}: {v};")
     for k, v in data["elevation"].items():
         lines.append(f"  --fl-elevation-{k}: {v};")
     lines += [

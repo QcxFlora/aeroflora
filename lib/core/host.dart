@@ -58,6 +58,23 @@ class Host {
     }
   }
 
+  static Future<void> extractZip({
+    required String path,
+    required String destDir,
+  }) async {
+    if (isAndroid) {
+      await _channel.invokeMethod<void>('extractZip', {
+        'path': path,
+        'dest': destDir,
+      });
+      return;
+    }
+    final result = await Process.run('unzip', ['-qo', path, '-d', destDir]);
+    if (result.exitCode != 0) {
+      throw StateError('解压失败（unzip ${result.exitCode}）：${result.stderr}');
+    }
+  }
+
   static Future<String> logPath() async {
     if (isAndroid) {
       final p = await _channel.invokeMethod<String>('logPath');
