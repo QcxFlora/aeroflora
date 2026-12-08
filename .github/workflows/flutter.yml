@@ -70,7 +70,9 @@ jobs:
           AEROFLORA_KEY_PASSWORD: ${{ secrets.AEROFLORA_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          mkdir -p keystore
           printf '%s' "${{ secrets.AEROFLORA_KEYSTORE_B64 }}" | base64 -d > keystore/aeroflora.jks
+          test -s keystore/aeroflora.jks || { echo "密钥库写入为空：检查 AEROFLORA_KEYSTORE_B64 是否设置" >&2; exit 1; }
           flutter build apk --release --target-platform android-arm64
 
       - name: 校验产物（缺一不可）
