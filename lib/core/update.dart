@@ -181,7 +181,7 @@ class KernelUpdater {
   }
 
   Future<void> _download(Uri url, File dest, void Function(String, int)? onProgress) async {
-    final client = HttpClient()..connectionDelay = const Duration(milliseconds: 200);
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
       final req = await client.getUrl(url);
       final res = await req.close();
