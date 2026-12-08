@@ -12,7 +12,6 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "design" / "tokens.json"
 CSS_OUT = ROOT / "app/src/main/assets/skin/tokens.css"
-KT_OUT = ROOT / "app/src/main/java/dev/aeroflora/shell/ui/FluentTokens.kt"
 DART_OUT = ROOT / "lib/theme/tokens.g.dart"
 FLUTTER_ASSET_CSS = ROOT / "assets/skin/tokens.css"
 
@@ -190,7 +189,7 @@ def main() -> None:
     DART_OUT.parent.mkdir(parents=True, exist_ok=True)
     DART_OUT.write_text("\n".join(dart), encoding="utf-8")
 
-    print(f"[gen-tokens] color {len(colors['light'])} × 2 主题 → {CSS_OUT.name}, {KT_OUT.name}, {DART_OUT.name}")
+    print(f"[gen-tokens] color {len(colors['light'])} × 2 主题 → {CSS_OUT.name}, {FLUTTER_ASSET_CSS.name}, {DART_OUT.name}")
 
 
 if __name__ == "__main__":

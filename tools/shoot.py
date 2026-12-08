@@ -10,7 +10,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SKIN = ROOT / "app/src/main/assets/skin"
+SKIN = ROOT / "assets/skin"
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "docs/shots"
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8124/"
 
@@ -58,6 +58,29 @@ def main() -> None:
               </div>
             </div>`).join('');
         }""")
+
+        # 点一张真实角色卡进入对话（不伪造 DOM，否则截出来的不是真实布局）
+        # 先展开角色面板，再点第一张卡
+        for opener in ("#rightNavDrawerIcon", ".drawer-icon.fa-address-card",
+                       "#right-nav-panel-toggle", "[title*=\"Character\"]"):
+            loc = page.locator(opener)
+            if loc.count():
+                try:
+                    loc.first.click(timeout=3000)
+                    page.wait_for_timeout(600)
+                    break
+                except Exception:
+                    continue
+        for sel in (".character_select", "#rm_print_characters_block .avatar", "#avatar_div .avatar"):
+            loc = page.locator(sel)
+            if loc.count():
+                try:
+                    loc.first.click(timeout=4000)
+                    page.wait_for_timeout(2500)
+                    break
+                except Exception:
+                    continue
+        page.wait_for_selector(".mes", state="attached", timeout=30000)
 
         page.add_style_tag(content=(SKIN / "tokens.css").read_text())
         page.add_style_tag(content=(SKIN / "fluent.css").read_text())

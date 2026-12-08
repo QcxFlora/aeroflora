@@ -37,9 +37,15 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 
 /* 文字层级：按标签兜底，避免上游新增标题时变成浏览器默认样式 */
-h1 { font: var(--fl-type-title); color: var(--fl-textPrimary); }
-h2 { font: var(--fl-type-subtitle); color: var(--fl-textPrimary); }
-h3, h4, h5, h6 { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
+h1 { font-size: var(--fl-type-title-size);
+  line-height: var(--fl-type-title-line);
+  font-weight: var(--fl-type-title-weight); color: var(--fl-textPrimary); }
+h2 { font-size: var(--fl-type-subtitle-size);
+  line-height: var(--fl-type-subtitle-line);
+  font-weight: var(--fl-type-subtitle-weight); color: var(--fl-textPrimary); }
+h3, h4, h5, h6 { font-size: var(--fl-type-bodyStrong-size);
+  line-height: var(--fl-type-bodyStrong-line);
+  font-weight: var(--fl-type-bodyStrong-weight); color: var(--fl-textPrimary); }
 small, .text_muted, .opacity50 { color: var(--fl-textTertiary); }
 b, strong { font-weight: 600; }
 
@@ -58,7 +64,9 @@ hr { border: 0; border-top: 1px solid var(--fl-divider); margin: var(--fl-space-
 img { border-radius: var(--fl-radius-small); }
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: var(--fl-space-s) var(--fl-space-m); border-bottom: 1px solid var(--fl-divider); text-align: left; }
-th { font: var(--fl-type-bodyStrong); color: var(--fl-textSecondary); }
+th { font-size: var(--fl-type-bodyStrong-size);
+  line-height: var(--fl-type-bodyStrong-line);
+  font-weight: var(--fl-type-bodyStrong-weight); color: var(--fl-textSecondary); }
 
 /* 表单控件：控件高 32、圆角 4、1px 描边；聚焦时底边 2px 强调色（WinUI 行为） */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -71,7 +79,9 @@ select {
   border: 1px solid var(--fl-controlStroke);
   border-bottom-color: var(--fl-controlStrokeStrong);
   border-radius: var(--fl-radius-control);
-  font: var(--fl-type-body);
+  font-size: var(--fl-type-body-size);
+  line-height: var(--fl-type-body-line);
+  font-weight: var(--fl-type-body-weight);
   transition: border-color var(--fl-motion-fast) var(--fl-motion-enter),
               background var(--fl-motion-fast) var(--fl-motion-enter);
 }
@@ -100,6 +110,18 @@ input:disabled, textarea:disabled, select:disabled {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--fl-textTertiary); background-clip: content-box; }
 
+
+/* 图标字体必须放行：酒馆把 fa-* 直接挂在按钮元素上，
+   任何 font-family 覆盖都会让图标变成豆腐块。 */
+i[class*="fa"], span[class*="fa"], .fa, .fas, .far, .fab,
+.fa-solid, .fa-regular, .fa-brands, [class^="fa-"] {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", "Font Awesome 5 Free",
+               "Font Awesome", "Segoe Fluent Icons", sans-serif !important;
+}
+
+/* 自己的控件一律 border-box，避免 padding 把输入区撑出屏幕 */
+[data-fl], [data-fl] * { box-sizing: border-box; }
+
 /* ============ 2. 角色层：由 fluent.js 动态打标 ============ */
 /* 按钮 */
 [data-fl="button"] {
@@ -114,7 +136,9 @@ input:disabled, textarea:disabled, select:disabled {
   border: 1px solid var(--fl-controlStroke);
   border-bottom-color: var(--fl-controlStrokeStrong);
   border-radius: var(--fl-radius-control);
-  font: var(--fl-type-body);
+  font-size: var(--fl-type-body-size);
+  line-height: var(--fl-type-body-line);
+  font-weight: var(--fl-type-body-weight);
   cursor: pointer;
   transition: background var(--fl-motion-fast) var(--fl-motion-enter),
               border-color var(--fl-motion-fast) var(--fl-motion-enter),
@@ -222,7 +246,8 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
   min-height: 20px; padding: 0 var(--fl-space-xs);
   display: inline-flex; align-items: center;
   border-radius: var(--fl-radius-control);
-  font: var(--fl-type-caption);
+  font-size: var(--fl-type-caption-size);
+  line-height: var(--fl-type-caption-line);
   background: var(--fl-layer);
   border: 1px solid var(--fl-cardStroke);
   color: var(--fl-textSecondary);
@@ -237,26 +262,42 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
   background: var(--fl-cardFill);
 }
 
-/* ============ 3. 精修层：已知组件的 Windows 化处理 ============ */
-/* 顶栏：48 高，半透明，底部细分隔线 */
-#top-bar, #top-settings-holder .drawer-toggle, .header-bar {
+
+/* ============ 3. 精修层：按真实 DOM 对齐（结构取自 ST 1.19.1 实况） ============ */
+/* 顶栏实际容器是 #top-settings-holder，#top-bar 是空壳 */
+#top-settings-holder {
   min-height: var(--fl-size-titleBar);
+  display: flex;
+  align-items: center;
+  gap: var(--fl-space-xs);
+  padding: 0 var(--fl-space-s);
   background: var(--fl-cardFill) !important;
   border-bottom: 1px solid var(--fl-divider) !important;
-  color: var(--fl-textPrimary) !important;
   backdrop-filter: blur(30px) saturate(125%);
   -webkit-backdrop-filter: blur(30px) saturate(125%);
 }
-
-/* 左侧抽屉 = NavigationView 面板：280 宽、Mica Alt */
-#left-nav-panel, .drawer-content, #WorldInfo, #floatingPrompt, #cfgConfig {
-  background: var(--fl-micaAlt) !important;
-  border-right: 1px solid var(--fl-divider);
+#top-settings-holder .drawer-toggle {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--fl-radius-control);
   color: var(--fl-textPrimary) !important;
+  background: transparent !important;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+#top-settings-holder .drawer-toggle:hover {
+  background: var(--fl-controlFillHover) !important;
+}
+#top-settings-holder .drawer-toggle:active {
+  background: var(--fl-controlFillPressed) !important;
 }
 
-/* 聊天区气泡：卡片化，不留尾巴 */
+/* 消息：flex 行 = 头像 + 内容块 */
+#chat { padding: var(--fl-space-s) 0; }
 #chat .mes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fl-space-m);
   margin: var(--fl-space-s) var(--fl-space-m);
   padding: var(--fl-space-m);
   background: var(--fl-cardFill);
@@ -264,58 +305,73 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
   border-radius: var(--fl-radius-overlay);
   color: var(--fl-textPrimary);
 }
-#chat .mes[is_user="true"] { border-color: var(--fl-cardStroke); }
-#chat .mes_text { color: var(--fl-textPrimary); font: var(--fl-type-body); }
-#chat .mes_text q, #chat .mes_text em { color: var(--fl-textSecondary); }
-#chat .ch_name { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
-#chat .mes_block { padding: 0; }
+#chat .mes[is_user="true"] {
+  background: var(--fl-layer);
+  border-color: var(--fl-cardStroke);
+}
+#chat .mesAvatarWrapper { flex: 0 0 auto; width: 32px; }
+#chat .mesAvatarWrapper .avatar {
+  width: 32px; height: 32px; overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--fl-cardStroke);
+}
+#chat .mesAvatarWrapper .avatar img { width: 100%; height: 100%; object-fit: cover; }
+#chat .mesIDDisplay, #chat .mes_timer, #chat .tokenCounter {
+  font-size: 10px; color: var(--fl-textTertiary); text-align: center;
+}
+#chat .mes_block { flex: 1 1 auto; min-width: 0; padding: 0; }
+#chat .ch_name {
+  font-size: var(--fl-type-bodyStrong-size);
+  line-height: var(--fl-type-bodyStrong-line);
+  font-weight: var(--fl-type-bodyStrong-weight);
+  color: var(--fl-textPrimary);
+  margin-bottom: var(--fl-space-xs);
+}
+#chat .mes_text {
+  font-size: var(--fl-type-body-size);
+  line-height: var(--fl-type-body-line);
+  color: var(--fl-textPrimary);
+  word-break: break-word;
+}
+#chat .mes_text q { color: var(--fl-textSecondary); font-style: italic; }
 
-/* 发送栏：底部固定条，输入框占满 */
+/* 发送栏：底部一条，输入框占满，按钮 32 见方 */
 #send_form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--fl-space-s);
+  padding: var(--fl-space-s) var(--fl-space-m);
   background: var(--fl-cardFill) !important;
   border-top: 1px solid var(--fl-divider) !important;
-  padding: var(--fl-space-s) var(--fl-space-m);
   backdrop-filter: blur(30px) saturate(125%);
   -webkit-backdrop-filter: blur(30px) saturate(125%);
 }
 #send_textarea {
+  flex: 1 1 auto;
+  min-height: var(--fl-size-controlHeight);
+  max-height: 40vh;
+  padding: var(--fl-space-s) var(--fl-space-m);
   background: var(--fl-controlFill) !important;
   border: 1px solid var(--fl-controlStroke) !important;
   border-bottom: 1px solid var(--fl-controlStrokeStrong) !important;
   border-radius: var(--fl-radius-control) !important;
   color: var(--fl-textPrimary) !important;
-  font: var(--fl-type-body) !important;
+  font-size: var(--fl-type-body-size) !important;
+  line-height: var(--fl-type-body-line) !important;
+  resize: none;
 }
 #send_textarea:focus { border-bottom: 2px solid var(--fl-accent) !important; }
-
-/* 菜单按钮：统一成 32 高的 Fluent 按钮 */
-.menu_button, .menu_button_icon, .interactable {
-  min-height: var(--fl-size-controlHeight) !important;
-  border-radius: var(--fl-radius-control) !important;
-  background: var(--fl-controlFill) !important;
-  border: 1px solid var(--fl-controlStroke) !important;
-  color: var(--fl-textPrimary) !important;
-  font: var(--fl-type-body) !important;
-  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+#send_but, #options_button {
+  flex: 0 0 auto;
+  width: var(--fl-size-controlHeight);
+  height: var(--fl-size-controlHeight);
+  display: grid; place-items: center;
+  border-radius: var(--fl-radius-control);
+  background: var(--fl-controlFill);
+  border: 1px solid var(--fl-controlStroke);
+  color: var(--fl-textPrimary);
 }
-.menu_button:hover, .menu_button_icon:hover { background: var(--fl-controlFillHover) !important; }
-.menu_button:active { background: var(--fl-controlFillPressed) !important; }
-
-/* 弹窗（ST 的 .popup / dialog） */
-.popup, dialog, .dialogue_popup {
-  background: var(--fl-flyoutFill) !important;
-  border: 1px solid var(--fl-flyoutStroke) !important;
-  border-radius: var(--fl-radius-overlay) !important;
-  box-shadow: var(--fl-elevation-flyout) !important;
-  color: var(--fl-textPrimary) !important;
-  backdrop-filter: blur(30px) saturate(125%);
-  -webkit-backdrop-filter: blur(30px) saturate(125%);
-}
-.popup-button, dialog button { border-radius: var(--fl-radius-control) !important; }
-
-/* 下拉/输入小组件 */
-select, .text_pole { border-radius: var(--fl-radius-control) !important; }
-option { background: var(--fl-micaAlt); color: var(--fl-textPrimary); }
+#send_but:hover, #options_button:hover { background: var(--fl-controlFillHover); }
 
 /* ST 自带主题变量：全部对齐到我们的令牌，避免它自己的主题把颜色带回来 */
 body {
