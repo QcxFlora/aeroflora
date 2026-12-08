@@ -83,15 +83,15 @@ def main() -> None:
             page.screenshot(path=str(shot))
             print(f"→ {shot}")
 
-        # 打开一个抽屉/设置面板，检验浮层（Acrylic）是否被包住
-        for sel in ("#left-nav-panel", ".drawer-icon", "#user-settings-button"):
-            loc = page.locator(sel)
-            if loc.count() and loc.first.is_visible():
-                loc.first.click()
-                page.wait_for_timeout(700)
-                page.screenshot(path=str(OUT / "light-panel.png"))
-                print(f"→ {OUT / 'light-panel.png'}")
-                break
+        # 打开一个抽屉/设置面板，检验浮层（Acrylic）是否被包住；点不到就跳过，不算失败
+        try:
+            page.evaluate("document.querySelector('#left-nav-panel') && "
+                          "document.querySelector('#left-nav-panel').classList.remove('closedDrawer')")
+            page.wait_for_timeout(600)
+            page.screenshot(path=str(OUT / "light-panel.png"))
+            print(f"→ {OUT / 'light-panel.png'}")
+        except Exception as e:
+            print("跳过面板截图:", e)
 
         console = page.evaluate("""() => ({
             tagged: document.querySelectorAll('[data-fl]').length,

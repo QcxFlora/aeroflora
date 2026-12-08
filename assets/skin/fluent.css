@@ -456,3 +456,63 @@ body {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* ============ 4. 修正层（实测 DOM 后加的硬约束，后写优先） ============ */
+/* 顶栏：ST 默认 30px 图标，必须压到 32×32 控件尺寸 */
+#top-settings-holder .drawer-icon,
+#top-bar .drawer-icon {
+  width: var(--fl-size-controlHeight) !important;
+  height: var(--fl-size-controlHeight) !important;
+  min-width: var(--fl-size-controlHeight) !important;
+  font-size: 15px !important;
+  line-height: var(--fl-size-controlHeight) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--fl-radius-control);
+  color: var(--fl-textSecondary) !important;
+  background: transparent;
+  border: 0 !important;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+#top-settings-holder .drawer-icon:hover,
+#top-bar .drawer-icon:hover { background: var(--fl-controlFillHover) !important; color: var(--fl-textPrimary) !important; }
+
+/* 消息：气泡挂在 .mes_block，.mes 只是整行 flex */
+#chat .mes {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: var(--fl-space-xs) var(--fl-space-m) !important;
+}
+#chat .mes[is_user="true"] { justify-content: flex-end !important; }
+#chat .mes .mes_block {
+  max-width: 86%;
+  padding: var(--fl-space-m) !important;
+  background: var(--fl-cardFill) !important;
+  border: 1px solid var(--fl-cardStroke) !important;
+  border-radius: var(--fl-radius-overlay) !important;
+}
+
+/* 发送栏：图标按钮压成方形 32 */
+#send_form .menu_button_icon,
+#send_form #send_but,
+#send_form .mes_send {
+  width: var(--fl-size-controlHeight) !important;
+  height: var(--fl-size-controlHeight) !important;
+  min-width: var(--fl-size-controlHeight) !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+  border-radius: var(--fl-radius-control) !important;
+}
+#send_form .fa-solid, #send_form i { font-size: 15px !important; }
+
+/* 滑块：ST 用自绘组件，原生 range 被隐藏 */
+.neo-range-track, .neo-range-background { background: var(--fl-controlStrokeStrong) !important; border-radius: var(--fl-radius-pill) !important; }
+.neo-range-fill { background: var(--fl-accent) !important; border-radius: var(--fl-radius-pill) !important; }
+.neo-range-tool, .neo-range-handle {
+  background: var(--fl-accent) !important;
+  border: 4px solid var(--fl-mica) !important;
+  border-radius: 50% !important;
+  box-sizing: content-box;
+}
