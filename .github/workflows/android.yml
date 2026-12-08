@@ -11,6 +11,13 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ST_TAG: "1.19.1"
+  NDK_VERSION: "27.0.12077973"
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  # 签名指纹必须与登记值一致；换签名 = 用户卸载重装、数据全丢
+  EXPECTED_CERT: "00:05:DD:67:4A:D4:50:EA:B8:BA:C5:9C:1B:2E:2C:82:A3:98:C3:02:73:A1:99:8C:41:B4:6C:B8:1F:7F:1C:5A:1E"
+
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -26,12 +33,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
+      # 不用 android-actions/setup-android：它会跑 `sdkmanager tools`，而 tools 包已被上游移除，必然失败
       - name: 安装 SDK 组件
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
-          echo "NDK: $(ls $ANDROID_SDK_ROOT/ndk)"
+          set -euo pipefail
+          SDKMANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          [ -n "$SDKMANAGER" ] || { echo "找不到 sdkmanager：$ANDROID_HOME 下没有 cmdline-tools" >&2; exit 1; }
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1" > /dev/null
+          echo "NDK: $(ls "$ANDROID_HOME/ndk")"
 
       - uses: actions/setup-node@v4
         with:
@@ -49,18 +60,23 @@ jobs:
         run: bash scripts/fetch-libnode.sh
 
       - name: 打一束花（上游内核）
+        env:
+          ST_TAG: ${{ env.ST_TAG }}
         run: bash scripts/make-bouquet.sh
 
       - name: 还原签名密钥
         env:
           KS_B64: ${{ secrets.AEROFLORA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.AEROFLORA_STORE_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -z "$KS_B64" ]; then
-            echo "缺少仓库密钥 AEROFLORA_KEYSTORE_B64：签名是唯一不可再生的东西，不会临时生成新的。" >&2
+            echo "缺少仓库密钥 AEROFLORA_KEYSTORE_B64。" >&2
+            echo "签名是唯一不可再生的东西，流水线不会临时生成新的密钥。" >&2
             exit 1
           fi
           printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/aeroflora.jks"
-          keytool -list -keystore "$RUNNER_TEMP/aeroflora.jks" -storepass "${{ secrets.AEROFLORA_STORE_PASSWORD }}" | tail -2
+          keytool -list -keystore "$RUNNER_TEMP/aeroflora.jks" -storepass "$KS_PASS" | tail -3
 
       - name: 构建 APK
         env:
@@ -68,8 +84,11 @@ jobs:
           AEROFLORA_STORE_PASSWORD: ${{ secrets.AEROFLORA_STORE_PASSWORD }}
           AEROFLORA_KEY_ALIAS: ${{ secrets.AEROFLORA_KEY_ALIAS }}
           AEROFLORA_KEY_PASSWORD: ${{ secrets.AEROFLORA_KEY_PASSWORD }}
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
-        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
+        run: |
+          set -euo pipefail
+          export GITHUB_RUN_NUMBER="${{ github.run_number }}"
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --console=plain
 
       - name: 校验产物（缺一不可）
         run: |
@@ -80,19 +99,35 @@ jobs:
             unzip -l "$APK" | grep -q "$need" || { echo "APK 内缺少：$need" >&2; exit 1; }
             echo "  ✓ $need"
           done
-          # 架构检查：拒绝混入其它 ABI
-          if unzip -l "$APK" | grep -E "lib/(armeabi|x86)" ; then
+          if unzip -l "$APK" | grep -qE "lib/(armeabi|x86)"; then
             echo "APK 里混入了非 arm64 ABI" >&2; exit 1
           fi
-          # 签名指纹校验：必须与登记的一致，防止误用别的密钥
-          FP=$(apksigner verify --print-certs "$APK" 2>/dev/null | grep -m1 "SHA-256" | awk -F': ' '{print $2}')
-          echo "SHA-256: $FP"
-          echo "$FP" | grep -qi "^00:05:dd:67" || { echo "签名指纹与登记值不符：$FP" >&2; exit 1; }
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256"
+          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk -F': ' '{print $2}')
+          if [ "$FP" != "$EXPECTED_CERT" ]; then
+            echo "签名指纹与登记值不符。" >&2
+            echo "  期望: $EXPECTED_CERT" >&2
+            echo "  实际: $FP" >&2
+            echo "换签名会导致老用户无法覆盖安装，流水线拒绝产出这种包。" >&2
+            exit 1
+          fi
+          echo "  ✓ 签名指纹未变"
+
+      - name: 产物改名
+        run: |
+          set -euo pipefail
+          VERSION=$(cat VERSION)
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          mkdir -p out
+          cp "$APK" "out/Aeroflora-${VERSION}.${{ github.run_number }}-arm64.apk"
+          cp "$APK" "out/Aeroflora-latest-arm64.apk"
+          ls -la out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Aeroflora-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: Aeroflora-apk-${{ github.run_number }}
+          path: out/*.apk
           retention-days: 14
 
       - name: 发布
@@ -100,10 +135,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Aeroflora 构建 ${{ github.run_number }}
+          name: Aeroflora ${{ github.run_number }}
           body: |
-            内核：${{ env.ST_TAG || '1.19.1' }}（上游 SillyTavern release）
-            运行：Aeroflora 外壳 + Node 22.23.2
-            目标：arm64-v8a，Android 8.0+
-          files: |
-            app/build/outputs/apk/release/*.apk
+            内核：SillyTavern ${{ env.ST_TAG }}
+            外壳：Aeroflora（Node 22.23.2 内置运行时）
+            架构：arm64-v8a · Android 8.0+
+            签名指纹：`00:05:DD:67…`（与首版一致，可覆盖安装）
+          files: out/*.apk

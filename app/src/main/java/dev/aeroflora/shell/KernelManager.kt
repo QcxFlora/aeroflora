@@ -37,7 +37,16 @@ class KernelManager(private val ctx: Context) {
         if (!staging.mkdirs()) throw IOException("无法创建暂存目录：${staging.absolutePath}")
 
         onProgress("解压内核 $version", 0)
-        ctx.assets.open("kernel/bouquet.zip").use { raw ->
+        val assetPath = "kernel/bouquet.zip"
+        val assetExists = runCatching { ctx.assets.open(assetPath).close() }.isSuccess
+        if (!assetExists) {
+            throw IOException(
+                "APK 内缺少内核包 assets/$assetPath。" +
+                    "本仓库不提交这个大文件：构建前须执行 scripts/make-bouquet.sh，" +
+                    "或直接使用 CI 产出的 APK（CI 会自动打内核）。"
+            )
+        }
+        ctx.assets.open(assetPath).use { raw ->
             ZipInputStream(raw.buffered(1 shl 16)).use { zip ->
                 var count = 0
                 var entry = zip.nextEntry

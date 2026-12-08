@@ -85,16 +85,6 @@ android {
     }
 
     androidResources { noCompress += listOf("zip") }
-
-    androidComponents {
-        onVariants(selector().all()) { variant ->
-            variant.outputs.forEach { output ->
-                (output as? com.android.build.api.variant.impl.VariantOutputImpl)?.outputFileName?.set(
-                    "Aeroflora-$baseVersion.$buildNo-arm64.apk"
-                )
-            }
-        }
-    }
 }
 
 dependencies {
