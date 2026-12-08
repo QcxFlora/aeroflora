@@ -76,7 +76,8 @@ jobs:
           mkdir -p keystore
           printf '%s' "${{ secrets.AEROFLORA_KEYSTORE_B64 }}" | base64 -d > keystore/aeroflora.jks
           test -s keystore/aeroflora.jks || { echo "密钥库写入为空：检查 AEROFLORA_KEYSTORE_B64 是否设置" >&2; exit 1; }
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name "$AEROFLORA_BASE_VERSION" --build-number "$GITHUB_RUN_NUMBER"
 
       - name: 校验产物（缺一不可）
         run: |

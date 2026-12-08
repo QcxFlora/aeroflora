@@ -91,6 +91,9 @@ kotlin {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
+            // AGP 9 下 defaultConfig.ndk.abiFilters 不再约束 external native 构建，
+            // 必须在这里再声明一次，否则会去编 armeabi-v7a 并因为缺 libnode.so 失败
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
