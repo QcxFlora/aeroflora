@@ -45,13 +45,27 @@
   --fl-size-titleBar: 48px;
   --fl-size-navWidth: 280px;
   --fl-size-listRow: 40px;
-  --fl-type-caption: 400 12px/16px;
-  --fl-type-body: 400 14px/20px;
-  --fl-type-bodyStrong: 600 14px/20px;
-  --fl-type-subtitle: 600 20px/28px;
-  --fl-type-title: 600 28px/36px;
-  --fl-type-titleLarge: 600 40px/52px;
-  --fl-type-display: 600 68px/92px;
+  --fl-type-caption-size: 12px;
+  --fl-type-caption-line: 16px;
+  --fl-type-caption-weight: 400;
+  --fl-type-body-size: 14px;
+  --fl-type-body-line: 20px;
+  --fl-type-body-weight: 400;
+  --fl-type-bodyStrong-size: 14px;
+  --fl-type-bodyStrong-line: 20px;
+  --fl-type-bodyStrong-weight: 600;
+  --fl-type-subtitle-size: 20px;
+  --fl-type-subtitle-line: 28px;
+  --fl-type-subtitle-weight: 600;
+  --fl-type-title-size: 28px;
+  --fl-type-title-line: 36px;
+  --fl-type-title-weight: 600;
+  --fl-type-titleLarge-size: 40px;
+  --fl-type-titleLarge-line: 52px;
+  --fl-type-titleLarge-weight: 600;
+  --fl-type-display-size: 68px;
+  --fl-type-display-line: 92px;
+  --fl-type-display-weight: 600;
   --fl-motion-enter: cubic-bezier(0.1, 0.9, 0.2, 1);
   --fl-motion-exit: cubic-bezier(0.7, 0, 1, 0.5);
   --fl-motion-fast: 150ms;
@@ -93,7 +107,7 @@ html[data-fl-theme="dark"] {
   --fl-selection: rgb(96 205 255 / 0.300);
 }
 
-/* 跟随系统：外壳未显式指定主题时生效 */
+/* 外壳未显式指定主题时跟随系统 */
 @media (prefers-color-scheme: dark) {
   html:not([data-fl-theme="light"]) {
     --fl-mica: rgb(32 32 32);

@@ -1,72 +1,6 @@
 // 由 design/tokens.json 生成，勿手改。生成器：scripts/gen-tokens.py
 import 'dart:ui';
 
-const lightTokens = FluentTokens(
-    mica: Color(0xFFF3F3F3),
-    micaAlt: Color(0xFFEDEDED),
-    layer: Color(0x80FFFFFF),
-    cardFill: Color(0xB2FFFFFF),
-    cardStroke: Color(0x0F000000),
-    flyoutFill: Color(0xB8FCFCFC),
-    flyoutStroke: Color(0x0F000000),
-    smoke: Color(0x4C000000),
-    textPrimary: Color(0xE4000000),
-    textSecondary: Color(0x9E000000),
-    textTertiary: Color(0x73000000),
-    textDisabled: Color(0x5C000000),
-    textOnAccent: Color(0xFFFFFFFF),
-    controlFill: Color(0xB2FFFFFF),
-    controlFillHover: Color(0x80F9F9F9),
-    controlFillPressed: Color(0x4CF9F9F9),
-    controlStroke: Color(0x0F000000),
-    controlStrokeStrong: Color(0x29000000),
-    controlFillDisabled: Color(0x4CF9F9F9),
-    accent: Color(0xFF0078D4),
-    accentHover: Color(0xFF0067B8),
-    accentPressed: Color(0xFF005A9E),
-    accentText: Color(0xFF003E92),
-    success: Color(0xFF0F7B0F),
-    caution: Color(0xFF9D5D00),
-    critical: Color(0xFFC42B1C),
-    divider: Color(0x14000000),
-    focusOuter: Color(0xE6000000),
-    focusInner: Color(0xFFFFFFFF),
-    selection: Color(0x470078D4)
-);
-
-const darkTokens = FluentTokens(
-    mica: Color(0xFF202020),
-    micaAlt: Color(0xFF272727),
-    layer: Color(0x4C3A3A3A),
-    cardFill: Color(0x4C3A3A3A),
-    cardStroke: Color(0x17FFFFFF),
-    flyoutFill: Color(0xB82C2C2C),
-    flyoutStroke: Color(0x17FFFFFF),
-    smoke: Color(0x4C000000),
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xC4FFFFFF),
-    textTertiary: Color(0x87FFFFFF),
-    textDisabled: Color(0x5CFFFFFF),
-    textOnAccent: Color(0xFF000000),
-    controlFill: Color(0x0FFFFFFF),
-    controlFillHover: Color(0x14FFFFFF),
-    controlFillPressed: Color(0x0AFFFFFF),
-    controlStroke: Color(0x17FFFFFF),
-    controlStrokeStrong: Color(0x8AFFFFFF),
-    controlFillDisabled: Color(0x0AFFFFFF),
-    accent: Color(0xFF60CDFF),
-    accentHover: Color(0xFF4CC2FF),
-    accentPressed: Color(0xFF3AB0F0),
-    accentText: Color(0xFF99EBFF),
-    success: Color(0xFF6CCB5F),
-    caution: Color(0xFFFCE100),
-    critical: Color(0xFFFF99A4),
-    divider: Color(0x14FFFFFF),
-    focusOuter: Color(0xE6FFFFFF),
-    focusInner: Color(0xFF000000),
-    selection: Color(0x4C60CDFF)
-);
-
 class FluentTokens {
   const FluentTokens({
     required this.mica,
@@ -133,9 +67,77 @@ class FluentTokens {
   final Color selection;
 }
 
+const lightTokens = FluentTokens(
+  mica: Color(0xFFF3F3F3),
+  micaAlt: Color(0xFFEDEDED),
+  layer: Color(0x80FFFFFF),
+  cardFill: Color(0xB2FFFFFF),
+  cardStroke: Color(0x0F000000),
+  flyoutFill: Color(0xB8FCFCFC),
+  flyoutStroke: Color(0x0F000000),
+  smoke: Color(0x4C000000),
+  textPrimary: Color(0xE4000000),
+  textSecondary: Color(0x9E000000),
+  textTertiary: Color(0x73000000),
+  textDisabled: Color(0x5C000000),
+  textOnAccent: Color(0xFFFFFFFF),
+  controlFill: Color(0xB2FFFFFF),
+  controlFillHover: Color(0x80F9F9F9),
+  controlFillPressed: Color(0x4CF9F9F9),
+  controlStroke: Color(0x0F000000),
+  controlStrokeStrong: Color(0x29000000),
+  controlFillDisabled: Color(0x4CF9F9F9),
+  accent: Color(0xFF0078D4),
+  accentHover: Color(0xFF0067B8),
+  accentPressed: Color(0xFF005A9E),
+  accentText: Color(0xFF003E92),
+  success: Color(0xFF0F7B0F),
+  caution: Color(0xFF9D5D00),
+  critical: Color(0xFFC42B1C),
+  divider: Color(0x14000000),
+  focusOuter: Color(0xE6000000),
+  focusInner: Color(0xFFFFFFFF),
+  selection: Color(0x470078D4),
+);
+
+const darkTokens = FluentTokens(
+  mica: Color(0xFF202020),
+  micaAlt: Color(0xFF272727),
+  layer: Color(0x4C3A3A3A),
+  cardFill: Color(0x4C3A3A3A),
+  cardStroke: Color(0x17FFFFFF),
+  flyoutFill: Color(0xB82C2C2C),
+  flyoutStroke: Color(0x17FFFFFF),
+  smoke: Color(0x4C000000),
+  textPrimary: Color(0xFFFFFFFF),
+  textSecondary: Color(0xC4FFFFFF),
+  textTertiary: Color(0x87FFFFFF),
+  textDisabled: Color(0x5CFFFFFF),
+  textOnAccent: Color(0xFF000000),
+  controlFill: Color(0x0FFFFFFF),
+  controlFillHover: Color(0x14FFFFFF),
+  controlFillPressed: Color(0x0AFFFFFF),
+  controlStroke: Color(0x17FFFFFF),
+  controlStrokeStrong: Color(0x8AFFFFFF),
+  controlFillDisabled: Color(0x0AFFFFFF),
+  accent: Color(0xFF60CDFF),
+  accentHover: Color(0xFF4CC2FF),
+  accentPressed: Color(0xFF3AB0F0),
+  accentText: Color(0xFF99EBFF),
+  success: Color(0xFF6CCB5F),
+  caution: Color(0xFFFCE100),
+  critical: Color(0xFFFF99A4),
+  divider: Color(0x14FFFFFF),
+  focusOuter: Color(0xE6FFFFFF),
+  focusInner: Color(0xFF000000),
+  selection: Color(0x4C60CDFF),
+);
+
 class FluentTypo {
   const FluentTypo(this.size, this.line, this.weight);
-  final double size; final double line; final double weight;
+  final double size;
+  final double line;
+  final double weight;
 }
 
 const typoCaption = FluentTypo(12.0, 16.0, 400.0);
