@@ -5,7 +5,7 @@ set -euo pipefail
 
 ST_TAG="${ST_TAG:-1.19.1}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$ROOT/app/src/main/assets/kernel"
+OUT="$ROOT/assets/kernel"
 WORK="${BOUQUET_WORKDIR:-${TMPDIR:-/tmp}/aeroflora-bouquet}"
 CACHE="${BOUQUET_CACHE:-${TMPDIR:-/tmp}/aeroflora-cache}"
 TARBALL="$CACHE/SillyTavern-$ST_TAG.tar.gz"

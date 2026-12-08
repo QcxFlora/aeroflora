@@ -1,0 +1,336 @@
+/* Aeroflora 渲染层（Fluent 2 / WinUI 3）
+ *
+ * 三条纪律：
+ * 1) 只用 var(--fl-*)，本文件不允许出现颜色/尺寸字面量（tokens.css 由 design/tokens.json 生成）。
+ * 2) 不重写酒馆的 DOM 结构，只改呈现；上游改版最多是"某块退回基础样式"，不会崩。
+ * 3) 分三层：基础层（按元素语义兜底）→ 角色层（data-fl）→ 精修层（已知组件，允许失效）。
+ */
+
+/* ============ 1. 基础层：任何元素都先被这一层包住 ============ */
+html {
+  background: var(--fl-mica);
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--fl-mica) !important;
+  color: var(--fl-textPrimary);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: var(--fl-type-body-size);
+  line-height: var(--fl-type-body-line);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--fl-selection); color: var(--fl-textPrimary); }
+
+a { color: var(--fl-accentText); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* 焦点：Fluent 是"双描边"，保证在任何底色上都可见 */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--fl-focusOuter);
+  outline-offset: 1px;
+  border-radius: var(--fl-radius-control);
+}
+
+/* 文字层级：按标签兜底，避免上游新增标题时变成浏览器默认样式 */
+h1 { font: var(--fl-type-title); color: var(--fl-textPrimary); }
+h2 { font: var(--fl-type-subtitle); color: var(--fl-textPrimary); }
+h3, h4, h5, h6 { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
+small, .text_muted, .opacity50 { color: var(--fl-textTertiary); }
+b, strong { font-weight: 600; }
+
+code, pre, kbd, samp {
+  font-family: "Cascadia Code", "Cascadia Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+  background: var(--fl-layer);
+  border: 1px solid var(--fl-divider);
+  border-radius: var(--fl-radius-small);
+}
+pre { padding: var(--fl-space-m); overflow: auto; }
+code { padding: 1px 4px; }
+
+hr { border: 0; border-top: 1px solid var(--fl-divider); margin: var(--fl-space-m) 0; }
+
+img { border-radius: var(--fl-radius-small); }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: var(--fl-space-s) var(--fl-space-m); border-bottom: 1px solid var(--fl-divider); text-align: left; }
+th { font: var(--fl-type-bodyStrong); color: var(--fl-textSecondary); }
+
+/* 表单控件：控件高 32、圆角 4、1px 描边；聚焦时底边 2px 强调色（WinUI 行为） */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select {
+  min-height: var(--fl-size-controlHeight);
+  padding: 0 var(--fl-space-m);
+  background: var(--fl-controlFill);
+  color: var(--fl-textPrimary);
+  border: 1px solid var(--fl-controlStroke);
+  border-bottom-color: var(--fl-controlStrokeStrong);
+  border-radius: var(--fl-radius-control);
+  font: var(--fl-type-body);
+  transition: border-color var(--fl-motion-fast) var(--fl-motion-enter),
+              background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+textarea { padding: var(--fl-space-s) var(--fl-space-m); min-height: 72px; }
+input:hover, textarea:hover, select:hover { background: var(--fl-controlFillHover); }
+input:focus, textarea:focus, select:focus {
+  background: var(--fl-controlFill);
+  border-bottom: 2px solid var(--fl-accent);
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--fl-textTertiary); }
+input:disabled, textarea:disabled, select:disabled {
+  color: var(--fl-textDisabled);
+  background: var(--fl-controlFillDisabled);
+}
+
+/* 滚动条：Fluent 是细圆条，悬停才变粗 */
+* { scrollbar-width: thin; scrollbar-color: var(--fl-controlStrokeStrong) transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--fl-controlStrokeStrong);
+  border: 3px solid transparent;
+  border-radius: var(--fl-radius-pill);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--fl-textTertiary); background-clip: content-box; }
+
+/* ============ 2. 角色层：由 fluent.js 动态打标 ============ */
+/* 按钮 */
+[data-fl="button"] {
+  min-height: var(--fl-size-controlHeight);
+  padding: 0 var(--fl-space-m);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fl-space-s);
+  background: var(--fl-controlFill);
+  color: var(--fl-textPrimary);
+  border: 1px solid var(--fl-controlStroke);
+  border-bottom-color: var(--fl-controlStrokeStrong);
+  border-radius: var(--fl-radius-control);
+  font: var(--fl-type-body);
+  cursor: pointer;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter),
+              border-color var(--fl-motion-fast) var(--fl-motion-enter),
+              transform var(--fl-motion-fast) var(--fl-motion-enter);
+}
+[data-fl="button"]:hover { background: var(--fl-controlFillHover); }
+[data-fl="button"]:active { background: var(--fl-controlFillPressed); border-bottom-color: var(--fl-controlStroke); }
+[data-fl="button"][aria-pressed="true"], [data-fl="button"].is-active {
+  background: var(--fl-accent); color: var(--fl-textOnAccent); border-color: transparent;
+}
+
+/* 卡片：8 圆角 + 1px 描边，不用投影（WinUI 的层次靠边，不靠影） */
+[data-fl="card"] {
+  background: var(--fl-cardFill);
+  border: 1px solid var(--fl-cardStroke);
+  border-radius: var(--fl-radius-overlay);
+}
+
+/* 浮层：唯一允许用亚克力模糊的地方（Acrylic 只属于临时表面） */
+[data-fl="popup"], [data-fl="menu"], [data-fl="dialog"] {
+  background: var(--fl-flyoutFill);
+  border: 1px solid var(--fl-flyoutStroke);
+  border-radius: var(--fl-radius-overlay);
+  box-shadow: var(--fl-elevation-flyout);
+  backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  color: var(--fl-textPrimary);
+}
+html[data-fl-transparency="off"] [data-fl="popup"],
+html[data-fl-transparency="off"] [data-fl="menu"],
+html[data-fl-transparency="off"] [data-fl="dialog"] {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--fl-micaAlt);
+}
+
+/* 遮罩：Smoke */
+[data-fl="scrim"] { background: var(--fl-smoke); }
+
+/* 列表行：40 高、4 圆角；选中态左侧 3×16 强调色小药丸（WinUI NavigationView 标志） */
+[data-fl="row"] {
+  position: relative;
+  min-height: var(--fl-size-listRow);
+  padding: 0 var(--fl-space-m);
+  display: flex;
+  align-items: center;
+  border-radius: var(--fl-radius-control);
+  color: var(--fl-textPrimary);
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+[data-fl="row"]:hover { background: var(--fl-controlFillHover); }
+[data-fl="row"][aria-selected="true"], [data-fl="row"].selected {
+  background: var(--fl-layer);
+}
+[data-fl="row"][aria-selected="true"]::before, [data-fl="row"].selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 1.5px;
+  background: var(--fl-accent);
+}
+
+/* 开关 */
+[data-fl="toggle"] {
+  appearance: none;
+  width: 40px; height: 20px;
+  border-radius: var(--fl-radius-pill);
+  background: var(--fl-controlFill);
+  border: 1px solid var(--fl-controlStrokeStrong);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+[data-fl="toggle"]::after {
+  content: "";
+  position: absolute; top: 50%; left: 3px;
+  width: 12px; height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--fl-textSecondary);
+  transition: transform var(--fl-motion-normal) var(--fl-motion-enter), background var(--fl-motion-fast);
+}
+[data-fl="toggle"]:checked { background: var(--fl-accent); border-color: transparent; }
+[data-fl="toggle"]:checked::after { transform: translateX(20px); background: var(--fl-textOnAccent); }
+
+/* 滑块 */
+[data-fl="slider"] { appearance: none; height: 32px; background: transparent; }
+[data-fl="slider"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px; background: var(--fl-controlStrokeStrong);
+}
+[data-fl="slider"]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; margin-top: -6px;
+  border-radius: 50%; background: var(--fl-accent); border: 4px solid var(--fl-mica);
+  box-sizing: content-box;
+}
+
+/* 头像 */
+[data-fl="avatar"] { border-radius: 50%; border: 1px solid var(--fl-cardStroke); object-fit: cover; }
+
+/* 徽标 / 计数 */
+[data-fl="badge"] {
+  min-height: 20px; padding: 0 var(--fl-space-xs);
+  display: inline-flex; align-items: center;
+  border-radius: var(--fl-radius-control);
+  font: var(--fl-type-caption);
+  background: var(--fl-layer);
+  border: 1px solid var(--fl-cardStroke);
+  color: var(--fl-textSecondary);
+}
+
+/* 提示条（InfoBar）：状态色只染左边，不大面积染色 */
+[data-fl="infobar"] {
+  padding: var(--fl-space-m);
+  border-radius: var(--fl-radius-control);
+  border: 1px solid var(--fl-cardStroke);
+  border-left: 3px solid var(--fl-accent);
+  background: var(--fl-cardFill);
+}
+
+/* ============ 3. 精修层：已知组件的 Windows 化处理 ============ */
+/* 顶栏：48 高，半透明，底部细分隔线 */
+#top-bar, #top-settings-holder .drawer-toggle, .header-bar {
+  min-height: var(--fl-size-titleBar);
+  background: var(--fl-cardFill) !important;
+  border-bottom: 1px solid var(--fl-divider) !important;
+  color: var(--fl-textPrimary) !important;
+  backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+}
+
+/* 左侧抽屉 = NavigationView 面板：280 宽、Mica Alt */
+#left-nav-panel, .drawer-content, #WorldInfo, #floatingPrompt, #cfgConfig {
+  background: var(--fl-micaAlt) !important;
+  border-right: 1px solid var(--fl-divider);
+  color: var(--fl-textPrimary) !important;
+}
+
+/* 聊天区气泡：卡片化，不留尾巴 */
+#chat .mes {
+  margin: var(--fl-space-s) var(--fl-space-m);
+  padding: var(--fl-space-m);
+  background: var(--fl-cardFill);
+  border: 1px solid var(--fl-cardStroke);
+  border-radius: var(--fl-radius-overlay);
+  color: var(--fl-textPrimary);
+}
+#chat .mes[is_user="true"] { border-color: var(--fl-cardStroke); }
+#chat .mes_text { color: var(--fl-textPrimary); font: var(--fl-type-body); }
+#chat .mes_text q, #chat .mes_text em { color: var(--fl-textSecondary); }
+#chat .ch_name { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
+#chat .mes_block { padding: 0; }
+
+/* 发送栏：底部固定条，输入框占满 */
+#send_form {
+  background: var(--fl-cardFill) !important;
+  border-top: 1px solid var(--fl-divider) !important;
+  padding: var(--fl-space-s) var(--fl-space-m);
+  backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+}
+#send_textarea {
+  background: var(--fl-controlFill) !important;
+  border: 1px solid var(--fl-controlStroke) !important;
+  border-bottom: 1px solid var(--fl-controlStrokeStrong) !important;
+  border-radius: var(--fl-radius-control) !important;
+  color: var(--fl-textPrimary) !important;
+  font: var(--fl-type-body) !important;
+}
+#send_textarea:focus { border-bottom: 2px solid var(--fl-accent) !important; }
+
+/* 菜单按钮：统一成 32 高的 Fluent 按钮 */
+.menu_button, .menu_button_icon, .interactable {
+  min-height: var(--fl-size-controlHeight) !important;
+  border-radius: var(--fl-radius-control) !important;
+  background: var(--fl-controlFill) !important;
+  border: 1px solid var(--fl-controlStroke) !important;
+  color: var(--fl-textPrimary) !important;
+  font: var(--fl-type-body) !important;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter);
+}
+.menu_button:hover, .menu_button_icon:hover { background: var(--fl-controlFillHover) !important; }
+.menu_button:active { background: var(--fl-controlFillPressed) !important; }
+
+/* 弹窗（ST 的 .popup / dialog） */
+.popup, dialog, .dialogue_popup {
+  background: var(--fl-flyoutFill) !important;
+  border: 1px solid var(--fl-flyoutStroke) !important;
+  border-radius: var(--fl-radius-overlay) !important;
+  box-shadow: var(--fl-elevation-flyout) !important;
+  color: var(--fl-textPrimary) !important;
+  backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+}
+.popup-button, dialog button { border-radius: var(--fl-radius-control) !important; }
+
+/* 下拉/输入小组件 */
+select, .text_pole { border-radius: var(--fl-radius-control) !important; }
+option { background: var(--fl-micaAlt); color: var(--fl-textPrimary); }
+
+/* ST 自带主题变量：全部对齐到我们的令牌，避免它自己的主题把颜色带回来 */
+body {
+  --SmartThemeBodyColor: var(--fl-textPrimary);
+  --SmartThemeEmColor: var(--fl-textSecondary);
+  --SmartThemeQuoteColor: var(--fl-textSecondary);
+  --SmartThemeBlurTintColor: var(--fl-mica);
+  --SmartThemeChatTintColor: var(--fl-cardFill);
+  --SmartThemeUserMesBlurTintColor: var(--fl-cardFill);
+  --SmartThemeBotMesBlurTintColor: var(--fl-cardFill);
+  --SmartThemeShadowColor: transparent;
+  --SmartThemeBorderColor: var(--fl-divider);
+}
+
+/* 减少动态偏好：动画一律关掉（系统级可访问性要求） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

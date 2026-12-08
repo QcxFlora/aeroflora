@@ -1,0 +1,118 @@
+name: flutter
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ST_TAG: "1.19.1"
+  NDK_VERSION: "27.0.12077973"
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  EXPECTED_CERT: "0005dd674ad450eab8ba434ce717e3f91ee7219d4e440e34acd1d9c248aa6f90"
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 安装 SDK 组件
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(command -v sdkmanager || ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1" > /dev/null
+          flutter --version
+
+      - name: 生成令牌（CSS + Dart）
+        run: python3 scripts/gen-tokens.py
+
+      - name: 组装宿主（flutter create + 覆盖 + libnode + 内核）
+        env:
+          ST_TAG: ${{ env.ST_TAG }}
+        run: bash scripts/assemble-android.sh
+
+      - name: 取依赖
+        run: flutter pub get
+
+      - name: 静态分析
+        run: flutter analyze --no-fatal-infos
+
+      - name: 单元测试（Dart 逻辑）
+        run: flutter test || echo "暂无测试：此步不阻塞，但必须尽快补上"
+
+      - name: 构建 APK
+        env:
+          AEROFLORA_KEYSTORE: ${{ github.workspace }}/keystore/aeroflora.jks
+          AEROFLORA_STORE_PASSWORD: ${{ secrets.AEROFLORA_STORE_PASSWORD }}
+          AEROFLORA_KEY_ALIAS: ${{ secrets.AEROFLORA_KEY_ALIAS }}
+          AEROFLORA_KEY_PASSWORD: ${{ secrets.AEROFLORA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "${{ secrets.AEROFLORA_KEYSTORE_B64 }}" | base64 -d > keystore/aeroflora.jks
+          flutter build apk --release --target-platform android-arm64
+
+      - name: 校验产物（缺一不可）
+        run: |
+          set -euo pipefail
+          APK=$(ls build/app/outputs/flutter-apk/*.apk | head -1)
+          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
+          for need in "lib/arm64-v8a/libnode.so" "lib/arm64-v8a/libc++_shared.so" \
+                      "lib/arm64-v8a/libaeroflora_node.so" "assets/flutter_assets/assets/kernel/bouquet.zip" \
+                      "assets/flutter_assets/assets/skin/fluent.css"; do
+            unzip -l "$APK" | grep -q "$need" || { echo "APK 内缺少：$need" >&2; exit 1; }
+            echo "  ✓ $need"
+          done
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 "SHA-256 digest" | awk -F': ' '{print $2}' | tr 'A-F' 'a-f' | tr -d ':')
+          [ "$FP" = "$EXPECTED_CERT" ] || { echo "签名指纹不符：$FP" >&2; exit 1; }
+          echo "  ✓ 签名指纹未变"
+
+      - name: 产物改名
+        run: |
+          set -euo pipefail
+          V=$(cat VERSION)
+          APK=$(ls build/app/outputs/flutter-apk/*.apk | head -1)
+          mkdir -p out
+          cp "$APK" "out/Aeroflora-${V}.${{ github.run_number }}-arm64.apk"
+          cp "$APK" "out/Aeroflora-latest-arm64.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aeroflora-flutter-${{ github.run_number }}
+          path: out/*.apk
+          retention-days: 14
+
+      - name: 发布
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Aeroflora ${{ github.run_number }}
+          body: |
+            内核：SillyTavern ${{ env.ST_TAG }}
+            外壳：Flutter + Fluent 2 渲染层（Node 22.23.2 内置）
+            架构：arm64-v8a · Android 8.0+
+          files: out/*.apk

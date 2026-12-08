@@ -7,7 +7,7 @@ NODE_MOBILE_TAG="${NODE_MOBILE_TAG:-v22.23.2}"
 URL="${LIBNODE_URL:-https://github.com/OpenFlun/nodejs-mobile/releases/download/${NODE_MOBILE_TAG}/android-libnode.zip}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="$ROOT/app/src/main/jniLibs/arm64-v8a"
+DEST="$ROOT/android/app/src/main/jniLibs/arm64-v8a"
 ZIP="${TMPDIR:-/tmp}/android-libnode-${NODE_MOBILE_TAG}.zip"
 
 echo "==> 下载 libnode：$URL"
