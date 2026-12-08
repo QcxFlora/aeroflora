@@ -4,7 +4,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val baseVersion = rootProject.file("../../VERSION").readText().trim()
+// 版本基线：环境变量优先（CI 直接注入），其次按候选路径找；都没有就报错。
+// 不允许静默退回 0.0.0 —— 那会让所有版本号变成同一个，升级链直接断掉。
+val baseVersion: String = run {
+    val fromEnv = System.getenv("AEROFLORA_BASE_VERSION")?.trim()
+    if (!fromEnv.isNullOrEmpty()) return@run fromEnv
+    val candidates = listOf(
+        rootProject.file("VERSION"),
+        rootProject.file("../../VERSION"),
+        rootProject.file("../../../VERSION"),
+        file("../../../VERSION"),
+    )
+    candidates.firstOrNull { it.isFile }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException(
+            "找不到版本基线 VERSION。已尝试：${candidates.joinToString { it.absolutePath }}。" +
+                "请设置 AEROFLORA_BASE_VERSION，或把 VERSION 放到上述任一位置。"
+        )
+}
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toIntOrNull()
     ?: throw GradleException("构建号必须是整数")
 
