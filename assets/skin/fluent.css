@@ -338,3 +338,41 @@ html[data-fl-transparency="off"] dialog {
   -webkit-backdrop-filter: none !important;
   background-color: var(--fl-micaAlt) !important;
 }
+
+/* ============ 6. Win10 结构层：让"这是一扇 Windows 窗口"成立 ============ */
+/* 标题栏：Windows 应用必有一条。用伪元素挂在顶栏上，不动酒馆的 DOM。
+   左侧应用名（12px 600，次要色），右侧留给原有图标。 */
+#top-settings-holder { position: relative; align-items: center; }
+#top-settings-holder::before {
+  content: "SillyTavern";
+  flex: 0 0 auto;
+  padding: 0 var(--fl-space-l) 0 var(--fl-space-m);
+  font: 600 var(--fl-type-caption-size)/var(--fl-size-titleBar) "Segoe UI", system-ui, sans-serif;
+  color: var(--fl-textSecondary);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* 内容面：整块不透明，chrome 才是玻璃。这样滚动时玻璃底下有东西可糊 */
+#chat, #chat_background { background: var(--fl-mica) !important; }
+
+/* 消息行：Win10 的列表密度——上下 12、左右 16，名字小一号 */
+#chat .mes { padding: var(--fl-space-m) var(--fl-space-l) !important; }
+#chat .mes .ch_name { font-size: var(--fl-type-caption-size) !important; color: var(--fl-textSecondary) !important; }
+
+/* 发送栏：56 高，玻璃，方形强调按钮 */
+#send_form { min-height: 56px; align-items: center; }
+#send_textarea { border-radius: var(--fl-radius-control) !important; }
+
+/* 抽屉里的条目按 48 高排，选中左侧 3px 强调条（Win10 导航面板） */
+#left-nav-panel .drawer-item, .drawer-content .drawer-item {
+  min-height: var(--fl-size-listRow);
+  display: flex; align-items: center;
+  padding-left: var(--fl-space-m);
+  position: relative;
+}
+#left-nav-panel .drawer-item.selected::before, .drawer-content .drawer-item.selected::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--fl-accent);
+}

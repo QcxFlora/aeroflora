@@ -1,10 +1,10 @@
 /* 由 design/tokens.json 生成，勿手改。生成器：scripts/gen-tokens.py */
 :root {
-  --fl-mica: rgb(255 255 255);
-  --fl-micaAlt: rgb(242 242 242);
+  --fl-mica: rgb(243 243 243);
+  --fl-micaAlt: rgb(255 255 255);
   --fl-layer: rgb(0 0 0 / 0.030);
   --fl-cardFill: rgb(255 255 255);
-  --fl-cardStroke: rgb(229 229 229);
+  --fl-cardStroke: rgb(225 225 225);
   --fl-flyoutFill: rgb(255 255 255 / 0.900);
   --fl-flyoutStroke: rgb(0 0 0 / 0.120);
   --fl-smoke: rgb(0 0 0 / 0.400);
@@ -26,7 +26,7 @@
   --fl-success: rgb(16 124 16);
   --fl-caution: rgb(118 118 118);
   --fl-critical: rgb(232 17 35);
-  --fl-divider: rgb(229 229 229);
+  --fl-divider: rgb(225 225 225);
   --fl-focusOuter: rgb(0 0 0);
   --fl-focusInner: rgb(255 255 255);
   --fl-selection: rgb(0 120 212 / 0.300);
@@ -34,7 +34,7 @@
   --fl-acrylicTintThin: rgb(252 252 252 / 0.550);
   --fl-acrylicStroke: rgb(0 0 0 / 0.100);
   --fl-wallpaperA: rgb(10 95 168);
-  --fl-wallpaperB: rgb(27 59 103);
+  --fl-wallpaperB: rgb(22 50 79);
   --fl-radius-small: 0px;
   --fl-radius-control: 2px;
   --fl-radius-overlay: 2px;
@@ -83,22 +83,22 @@
 }
 
 html[data-fl-theme="dark"] {
-  --fl-mica: rgb(0 0 0);
-  --fl-micaAlt: rgb(31 31 31);
-  --fl-layer: rgb(255 255 255 / 0.050);
-  --fl-cardFill: rgb(31 31 31);
-  --fl-cardStroke: rgb(255 255 255 / 0.100);
+  --fl-mica: rgb(31 31 31);
+  --fl-micaAlt: rgb(43 43 43);
+  --fl-layer: rgb(255 255 255 / 0.040);
+  --fl-cardFill: rgb(43 43 43);
+  --fl-cardStroke: rgb(255 255 255 / 0.090);
   --fl-flyoutFill: rgb(31 31 31 / 0.900);
   --fl-flyoutStroke: rgb(255 255 255 / 0.140);
   --fl-smoke: rgb(0 0 0 / 0.600);
   --fl-textPrimary: rgb(255 255 255);
-  --fl-textSecondary: rgb(166 166 166);
-  --fl-textTertiary: rgb(140 140 140);
+  --fl-textSecondary: rgb(197 197 197);
+  --fl-textTertiary: rgb(160 160 160);
   --fl-textDisabled: rgb(255 255 255 / 0.360);
   --fl-textOnAccent: rgb(255 255 255);
   --fl-controlFill: rgb(51 51 51);
   --fl-controlFillHover: rgb(63 63 63);
-  --fl-controlFillPressed: rgb(43 43 43);
+  --fl-controlFillPressed: rgb(42 42 42);
   --fl-controlStroke: rgb(90 90 90);
   --fl-controlStrokeStrong: rgb(138 138 138);
   --fl-controlFillDisabled: rgb(31 31 31);
@@ -109,36 +109,36 @@ html[data-fl-theme="dark"] {
   --fl-success: rgb(108 203 95);
   --fl-caution: rgb(200 200 200);
   --fl-critical: rgb(255 107 107);
-  --fl-divider: rgb(255 255 255 / 0.100);
+  --fl-divider: rgb(58 58 58);
   --fl-focusOuter: rgb(255 255 255);
   --fl-focusInner: rgb(0 0 0);
   --fl-selection: rgb(0 120 212 / 0.400);
-  --fl-acrylicTint: rgb(31 31 31 / 0.720);
-  --fl-acrylicTintThin: rgb(31 31 31 / 0.550);
+  --fl-acrylicTint: rgb(43 43 43 / 0.720);
+  --fl-acrylicTintThin: rgb(43 43 43 / 0.550);
   --fl-acrylicStroke: rgb(255 255 255 / 0.120);
   --fl-wallpaperA: rgb(11 42 69);
-  --fl-wallpaperB: rgb(0 0 0);
+  --fl-wallpaperB: rgb(16 24 32);
 }
 
 /* 外壳未显式指定主题时跟随系统 */
 @media (prefers-color-scheme: dark) {
   html:not([data-fl-theme="light"]) {
-    --fl-mica: rgb(0 0 0);
-    --fl-micaAlt: rgb(31 31 31);
-    --fl-layer: rgb(255 255 255 / 0.050);
-    --fl-cardFill: rgb(31 31 31);
-    --fl-cardStroke: rgb(255 255 255 / 0.100);
+    --fl-mica: rgb(31 31 31);
+    --fl-micaAlt: rgb(43 43 43);
+    --fl-layer: rgb(255 255 255 / 0.040);
+    --fl-cardFill: rgb(43 43 43);
+    --fl-cardStroke: rgb(255 255 255 / 0.090);
     --fl-flyoutFill: rgb(31 31 31 / 0.900);
     --fl-flyoutStroke: rgb(255 255 255 / 0.140);
     --fl-smoke: rgb(0 0 0 / 0.600);
     --fl-textPrimary: rgb(255 255 255);
-    --fl-textSecondary: rgb(166 166 166);
-    --fl-textTertiary: rgb(140 140 140);
+    --fl-textSecondary: rgb(197 197 197);
+    --fl-textTertiary: rgb(160 160 160);
     --fl-textDisabled: rgb(255 255 255 / 0.360);
     --fl-textOnAccent: rgb(255 255 255);
     --fl-controlFill: rgb(51 51 51);
     --fl-controlFillHover: rgb(63 63 63);
-    --fl-controlFillPressed: rgb(43 43 43);
+    --fl-controlFillPressed: rgb(42 42 42);
     --fl-controlStroke: rgb(90 90 90);
     --fl-controlStrokeStrong: rgb(138 138 138);
     --fl-controlFillDisabled: rgb(31 31 31);
@@ -149,14 +149,14 @@ html[data-fl-theme="dark"] {
     --fl-success: rgb(108 203 95);
     --fl-caution: rgb(200 200 200);
     --fl-critical: rgb(255 107 107);
-    --fl-divider: rgb(255 255 255 / 0.100);
+    --fl-divider: rgb(58 58 58);
     --fl-focusOuter: rgb(255 255 255);
     --fl-focusInner: rgb(0 0 0);
     --fl-selection: rgb(0 120 212 / 0.400);
-    --fl-acrylicTint: rgb(31 31 31 / 0.720);
-    --fl-acrylicTintThin: rgb(31 31 31 / 0.550);
+    --fl-acrylicTint: rgb(43 43 43 / 0.720);
+    --fl-acrylicTintThin: rgb(43 43 43 / 0.550);
     --fl-acrylicStroke: rgb(255 255 255 / 0.120);
     --fl-wallpaperA: rgb(11 42 69);
-    --fl-wallpaperB: rgb(0 0 0);
+    --fl-wallpaperB: rgb(16 24 32);
   }
 }
