@@ -28,9 +28,14 @@ class MainActivity : FlutterActivity() {
                         NodeBridge.ensureLoaded().getOrThrow()
                         result.success(null)
                     } catch (t: Throwable) {
+                        // 失败时把实际装到设备上的 .so 列出来：下次定位不用猜
+                        val installed = File(applicationInfo.nativeLibraryDir)
+                            .list()?.sorted()?.joinToString("、") ?: "（目录不可读）"
                         result.error(
                             "node_load",
-                            "libnode.so 加载失败：${t.message}。请确认 APK 内含 arm64-v8a/libnode.so 与 libc++_shared.so",
+                            "libnode.so 加载失败：${t.message}\n" +
+                                "设备上的原生库：$installed\n" +
+                                "期望包含：libnode.so、libaeroflora_node.so、libc++_shared.so",
                             null
                         )
                     }

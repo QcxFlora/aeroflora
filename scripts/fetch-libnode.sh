@@ -37,6 +37,9 @@ if [ ! -f "$CXX_SHARED" ]; then
   exit 1
 fi
 cp -f "$CXX_SHARED" "$DEST/libc++_shared.so"
+# 某些 nodejs-mobile 构建的 libnode.so 的 DT_NEEDED 是 "liblibc++_shared.so"（多一个 lib）。
+# 两种名字都给一份：SONAME 相同，动态链接器按 soname 去重，不会重复加载。
+cp -f "$CXX_SHARED" "$DEST/liblibc++_shared.so"
 
 echo "==> libnode.so $(du -h "$DEST/libnode.so" | cut -f1) / libc++_shared.so $(du -h "$DEST/libc++_shared.so" | cut -f1)"
 echo "==> sha256 $(sha256sum "$DEST/libnode.so" | cut -c1-32)…"
