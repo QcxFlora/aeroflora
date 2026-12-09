@@ -313,8 +313,7 @@ html, body {
 #top-bar, #top-settings-holder, #send_form, #left-nav-panel, .drawer-content,
 .popup, dialog, .dialogue_popup {
   background-color: var(--fl-acrylicTint) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E") !important;
-  background-blend-mode: overlay;
+  background-image: none !important;
   backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
   -webkit-backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
   border-color: var(--fl-acrylicStroke) !important;

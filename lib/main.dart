@@ -72,7 +72,11 @@ class _AerofloraAppState extends State<AerofloraApp> {
           brightness: palette.brightness,
         ),
         home: MicaSurface(
-          child: SafeArea(
+          // Flutter 在 debug 下给"没有 Material/DefaultTextStyle 的 Text"画黄色双下划线。
+          // 这层透明 Material 就是给它一个正经的文本上下文，不是视觉装饰。
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
             child: AnimatedBuilder(
               animation: _server ?? const AlwaysStoppedAnimation<double>(0),
               builder: (context, _) {
@@ -100,6 +104,7 @@ class _AerofloraAppState extends State<AerofloraApp> {
                   onRestart: _restart,
                 );
               },
+            ),
             ),
           ),
         ),
