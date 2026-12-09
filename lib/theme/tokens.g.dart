@@ -78,8 +78,8 @@ class FluentTokens {
 }
 
 const lightTokens = FluentTokens(
-  mica: Color(0xFFF3F3F3),
-  micaAlt: Color(0xFFFFFFFF),
+  mica: Color(0xFFFFFFFF),
+  micaAlt: Color(0xFFF2F2F2),
   layer: Color(0x08000000),
   cardFill: Color(0xFFFFFFFF),
   cardStroke: Color(0xFFE1E1E1),
@@ -108,18 +108,18 @@ const lightTokens = FluentTokens(
   focusOuter: Color(0xFF000000),
   focusInner: Color(0xFFFFFFFF),
   selection: Color(0x4C0078D4),
-  acrylicTint: Color(0xB8FCFCFC),
-  acrylicTintThin: Color(0x8CFCFCFC),
+  acrylicTint: Color(0xCCFCFCFC),
+  acrylicTintThin: Color(0x99FCFCFC),
   acrylicStroke: Color(0x1A000000),
   wallpaperA: Color(0xFF0A5FA8),
   wallpaperB: Color(0xFF16324F),
 );
 
 const darkTokens = FluentTokens(
-  mica: Color(0xFF1F1F1F),
-  micaAlt: Color(0xFF2B2B2B),
+  mica: Color(0xFF000000),
+  micaAlt: Color(0xFF1F1F1F),
   layer: Color(0x0AFFFFFF),
-  cardFill: Color(0xFF2B2B2B),
+  cardFill: Color(0xFF1F1F1F),
   cardStroke: Color(0x17FFFFFF),
   flyoutFill: Color(0xE61F1F1F),
   flyoutStroke: Color(0x24FFFFFF),
@@ -146,8 +146,8 @@ const darkTokens = FluentTokens(
   focusOuter: Color(0xFFFFFFFF),
   focusInner: Color(0xFF000000),
   selection: Color(0x660078D4),
-  acrylicTint: Color(0xB82B2B2B),
-  acrylicTintThin: Color(0x8C2B2B2B),
+  acrylicTint: Color(0xCC1F1F1F),
+  acrylicTintThin: Color(0x991F1F1F),
   acrylicStroke: Color(0x1FFFFFFF),
   wallpaperA: Color(0xFF0B2A45),
   wallpaperB: Color(0xFF101820),
@@ -171,7 +171,7 @@ const typoDisplay = FluentTypo(68.0, 92.0, 300.0);
 class FluentDim {
   static const double radiusSmall = 0.0;
   static const double radiusControl = 2.0;
-  static const double radiusOverlay = 2.0;
+  static const double radiusOverlay = 4.0;
   static const double radiusPill = 999.0;
   static const double spaceXs = 4.0;
   static const double spaceS = 8.0;
