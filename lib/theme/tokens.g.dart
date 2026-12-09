@@ -186,6 +186,8 @@ class FluentDim {
   static const double toggleHeight = 20.0;
   static const double toggleKnob = 10.0;
   static const double badgeHeight = 18.0;
+  static const double sliderThumbW = 12.0;
+  static const double sliderThumbH = 20.0;
   static const double layoutTitleBar = 32.0;
   static const double layoutCommandBar = 40.0;
   static const double layoutNavRow = 48.0;

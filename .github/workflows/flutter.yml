@@ -56,11 +56,20 @@ jobs:
       - name: 取依赖
         run: flutter pub get
 
+      - name: 令牌审计（没有出处/裸值即失败）
+        run: python3 tools/tokens_audit.py
+
+      - name: 令牌与代码一致（重新生成后必须无改动）
+        run: |
+          python3 scripts/gen-tokens.py
+          git diff --exit-code assets/skin/tokens.css lib/theme/tokens.g.dart \
+            || (echo "生成的令牌文件与 design/tokens.json 不一致：先跑 python3 scripts/gen-tokens.py 再提交" && exit 1)
+
       - name: 静态分析
         run: flutter analyze --no-fatal-infos
 
       - name: 单元测试（Dart 逻辑）
-        run: flutter test || echo "暂无测试：此步不阻塞，但必须尽快补上"
+        run: flutter test
 
       - name: 注入版本基线
         run: echo "AEROFLORA_BASE_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
