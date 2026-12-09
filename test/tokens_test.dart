@@ -29,9 +29,10 @@ void main() {
   });
 
   test('Windows 10 规范值（改这些等于换设计语言，必须有意识）', () {
-    expect(FluentDim.radiusControl, 2.0, reason: 'Win10 控件圆角 2');
-    expect(FluentDim.radiusOverlay, 2.0, reason: 'Win10 浮层也是直角/2px，不是 8');
-    expect(FluentDim.controlHeight, 32.0, reason: 'Win10 控件高 32');
+    expect(FluentDim.radiusControl, 2.0, reason: 'WinUI 2.2 ControlCornerRadius = 2');
+    expect(FluentDim.radiusOverlay, 4.0, reason: 'WinUI 2.2 OverlayCornerRadius = 4（浮层与对话框）');
+    expect(FluentDim.controlHeight, 32.0, reason: 'ButtonMinHeight = 32');
+    expect(FluentDim.layoutTitleBar, 32.0, reason: 'Learn《Title bar design》：标准标题栏 32px');
     expect(typoBody.size, 14.0);
     expect(typoBody.line, 20.0);
   });
