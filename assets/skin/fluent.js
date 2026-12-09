@@ -11,17 +11,17 @@
 
   var RULES = [
     // [选择器, 角色]  顺序即优先级：先匹配到的赢
-    ['dialog, [role="dialog"], [role="alertdialog"], .popup, .dialogue_popup', 'popup'],
-    ['[role="menu"], [role="listbox"], [role="tooltip"], .options, .list-group', 'menu'],
-    ['input[type="checkbox"][role="switch"], .toggle', 'toggle'],
+    // 只认语义，不认酒馆的内部类名：类名一改，最多少标一个角色，不会把版面弄坏。
+    ['dialog, [role="dialog"], [role="alertdialog"]', 'popup'],
+    ['[role="menu"], [role="listbox"], [role="tooltip"]', 'menu'],
+    ['input[type="checkbox"][role="switch"]', 'toggle'],
     ['input[type="range"]', 'slider'],
-    ['input[type="button"], input[type="submit"], input[type="reset"], button, [role="button"], .menu_button, .menu_button_icon', 'button'],
+    ['button, [role="button"]', 'button'],
     ['input[type="checkbox"], input[type="radio"]', 'check'],
-    ['select, textarea, [contenteditable="true"], input:not([type])', 'input'],
-    ['[role="menuitem"], [role="option"], [role="tab"], li', 'row'],
-    ['[role="alert"], .info-bar, .warning, .error', 'infobar'],
-    ['img.avatar, .avatar img, [class*="avatar"] img', 'avatar'],
-    ['.mes, [class*="card"]', 'card']
+    ['select, textarea, [contenteditable="true"]', 'input'],
+    ['[role="menuitem"], [role="option"], [role="tab"]', 'row'],
+    ['[role="alert"]', 'infobar'],
+    ['img.avatar, .avatar img', 'avatar']
   ];
 
   var HINT_ATTR = 'data-fl';

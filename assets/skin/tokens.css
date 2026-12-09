@@ -1,5 +1,5 @@
 /* 由 design/tokens.json 生成，勿手改。生成器：scripts/gen-tokens.py */
-:root {
+:root, body {
   --fl-mica: rgb(255 255 255);
   --fl-micaAlt: rgb(242 242 242);
   --fl-layer: rgb(0 0 0 / 0.030);
@@ -35,6 +35,19 @@
   --fl-acrylicStroke: rgb(0 0 0 / 0.100);
   --fl-wallpaperA: rgb(10 95 168);
   --fl-wallpaperB: rgb(22 50 79);
+  --SmartThemeBodyColor: rgb(0 0 0) !important;
+  --SmartThemeBorderColor: rgb(225 225 225) !important;
+  --SmartThemeBlurTintColor: rgb(255 255 255) !important;
+  --SmartThemeChatTintColor: rgb(255 255 255) !important;
+  --SmartThemeUserMesBlurTintColor: rgb(255 255 255) !important;
+  --SmartThemeBotMesBlurTintColor: rgb(255 255 255) !important;
+  --SmartThemeFastUIBGColor: rgb(242 242 242) !important;
+  --SmartThemeShadowColor: transparent !important;
+  --SmartThemeBlurStrength: 0px !important;
+  --SmartThemeQuoteColor: rgb(0 90 158) !important;
+  --SmartThemeEmColor: rgb(0 90 158) !important;
+  --SmartThemeUnderlineColor: rgb(0 120 212) !important;
+  --SmartThemeCheckboxTickColor: rgb(255 255 255) !important;
   --fl-radius-small: 0px;
   --fl-radius-control: 2px;
   --fl-radius-overlay: 4px;
@@ -47,30 +60,50 @@
   --fl-space-xxl: 24px;
   --fl-space-xxxl: 32px;
   --fl-size-controlHeight: 32px;
-  --fl-size-titleBar: 48px;
-  --fl-size-navWidth: 280px;
-  --fl-size-listRow: 48px;
+  --fl-size-iconButton: 24px;
+  --fl-size-toggleWidth: 40px;
+  --fl-size-toggleHeight: 20px;
+  --fl-size-toggleKnob: 10px;
+  --fl-size-badgeHeight: 18px;
+  --fl-layout-titleBar: 32px;
+  --fl-layout-commandBar: 40px;
+  --fl-layout-navRow: 48px;
+  --fl-layout-navIndent: 48px;
+  --fl-layout-navWidth: 320px;
+  --fl-layout-pagePadding: 24px;
+  --fl-layout-contentMax: 760px;
+  --fl-layout-messageGap: 12px;
+  --fl-layout-messagePad: 12px;
+  --fl-layout-avatar: 32px;
+  --fl-layout-tabStrip: 48px;
   --fl-type-caption-size: 12px;
   --fl-type-caption-line: 16px;
   --fl-type-caption-weight: 400;
+  --fl-type-caption: 400 12px/16px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-body-size: 14px;
   --fl-type-body-line: 20px;
   --fl-type-body-weight: 400;
+  --fl-type-body: 400 14px/20px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-bodyStrong-size: 14px;
   --fl-type-bodyStrong-line: 20px;
   --fl-type-bodyStrong-weight: 600;
+  --fl-type-bodyStrong: 600 14px/20px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-subtitle-size: 20px;
   --fl-type-subtitle-line: 28px;
   --fl-type-subtitle-weight: 600;
+  --fl-type-subtitle: 600 20px/28px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-title-size: 28px;
   --fl-type-title-line: 36px;
   --fl-type-title-weight: 600;
+  --fl-type-title: 600 28px/36px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-titleLarge-size: 40px;
   --fl-type-titleLarge-line: 52px;
   --fl-type-titleLarge-weight: 600;
+  --fl-type-titleLarge: 600 40px/52px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-type-display-size: 68px;
   --fl-type-display-line: 92px;
   --fl-type-display-weight: 300;
+  --fl-type-display: 300 68px/92px "Segoe UI", "Selawik", system-ui, sans-serif;
   --fl-motion-enter: cubic-bezier(0.1, 0.9, 0.2, 1);
   --fl-motion-exit: cubic-bezier(0.7, 0, 1, 0.5);
   --fl-motion-fast: 120ms;
@@ -82,7 +115,7 @@
   --fl-elevation-card: none;
 }
 
-html[data-fl-theme="dark"] {
+html[data-fl-theme="dark"], html[data-fl-theme="dark"] body {
   --fl-mica: rgb(0 0 0);
   --fl-micaAlt: rgb(31 31 31);
   --fl-layer: rgb(255 255 255 / 0.040);
@@ -118,11 +151,25 @@ html[data-fl-theme="dark"] {
   --fl-acrylicStroke: rgb(255 255 255 / 0.120);
   --fl-wallpaperA: rgb(11 42 69);
   --fl-wallpaperB: rgb(16 24 32);
+  --SmartThemeBodyColor: rgb(255 255 255) !important;
+  --SmartThemeBorderColor: rgb(58 58 58) !important;
+  --SmartThemeBlurTintColor: rgb(0 0 0) !important;
+  --SmartThemeChatTintColor: rgb(0 0 0) !important;
+  --SmartThemeUserMesBlurTintColor: rgb(31 31 31) !important;
+  --SmartThemeBotMesBlurTintColor: rgb(0 0 0) !important;
+  --SmartThemeFastUIBGColor: rgb(31 31 31) !important;
+  --SmartThemeShadowColor: transparent !important;
+  --SmartThemeBlurStrength: 0px !important;
+  --SmartThemeQuoteColor: rgb(76 194 255) !important;
+  --SmartThemeEmColor: rgb(76 194 255) !important;
+  --SmartThemeUnderlineColor: rgb(0 120 212) !important;
+  --SmartThemeCheckboxTickColor: rgb(255 255 255) !important;
 }
 
 /* 外壳未显式指定主题时跟随系统 */
 @media (prefers-color-scheme: dark) {
-  html:not([data-fl-theme="light"]) {
+  html:not([data-fl-theme="light"]),
+  html:not([data-fl-theme="light"]) body {
     --fl-mica: rgb(0 0 0);
     --fl-micaAlt: rgb(31 31 31);
     --fl-layer: rgb(255 255 255 / 0.040);
@@ -158,5 +205,18 @@ html[data-fl-theme="dark"] {
     --fl-acrylicStroke: rgb(255 255 255 / 0.120);
     --fl-wallpaperA: rgb(11 42 69);
     --fl-wallpaperB: rgb(16 24 32);
+    --SmartThemeBodyColor: rgb(255 255 255) !important;
+    --SmartThemeBorderColor: rgb(58 58 58) !important;
+    --SmartThemeBlurTintColor: rgb(0 0 0) !important;
+    --SmartThemeChatTintColor: rgb(0 0 0) !important;
+    --SmartThemeUserMesBlurTintColor: rgb(31 31 31) !important;
+    --SmartThemeBotMesBlurTintColor: rgb(0 0 0) !important;
+    --SmartThemeFastUIBGColor: rgb(31 31 31) !important;
+    --SmartThemeShadowColor: transparent !important;
+    --SmartThemeBlurStrength: 0px !important;
+    --SmartThemeQuoteColor: rgb(76 194 255) !important;
+    --SmartThemeEmColor: rgb(76 194 255) !important;
+    --SmartThemeUnderlineColor: rgb(0 120 212) !important;
+    --SmartThemeCheckboxTickColor: rgb(255 255 255) !important;
   }
 }

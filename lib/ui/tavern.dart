@@ -57,6 +57,21 @@ class _TavernScreenState extends State<TavernScreen> {
     });
     mo.observe(document, { childList: true, subtree: true });
   }
+
+  // 主题与透明度开关：默认深色（酒馆自身是深色），由外壳设置覆盖
+  var root = document.documentElement;
+  if (root) {
+    if (!root.hasAttribute('data-fl-theme')) root.setAttribute('data-fl-theme', 'dark');
+    if (!root.hasAttribute('data-fl-transparency')) root.setAttribute('data-fl-transparency', 'on');
+  }
+
+  // 酒馆的样式表在 head 里靠后，加载完成后把我们的样式挪到最末，
+  // 保证同权重规则我们赢，而不是靠满屏 !important。
+  window.addEventListener('DOMContentLoaded', function(){
+    var s = document.getElementById('aeroflora-skin');
+    var head = document.head || document.documentElement;
+    if (s && head.lastElementChild !== s) head.appendChild(s);
+  });
 })();
 ''';
       if (!mounted) return;

@@ -70,13 +70,32 @@ def main() -> None:
         if missing:
             fail(f"color.{theme} 缺少令牌：{', '.join(missing)}")
 
+    for key in ("layout", "bridge", "radius", "space", "size", "type", "motion", "elevation"):
+        if key not in data:
+            fail(f"tokens.json 缺少 {key}")
+
+    bridge = {k: v for k, v in data["bridge"].items() if not k.startswith("$")}
+
     # ---------------- CSS ----------------
     def block(theme: str, indent: str) -> str:
-        return "\n".join(f"{indent}--fl-{k}: {css_color(v)};" for k, v in colors[theme].items())
+        rows = [f"{indent}--fl-{k}: {css_color(v)};" for k, v in colors[theme].items()]
+        # 酒馆自带的 --SmartTheme* 接到本令牌上，让上游自有 CSS 也走我们的配色
+        for name, spec in bridge.items():
+            if "color" in spec:
+                ref = spec["color"]
+                if ref not in colors[theme]:
+                    fail(f"bridge.{name} 引用了不存在的颜色 color.{ref}")
+                val = css_color(colors[theme][ref])
+            elif "value" in spec:
+                val = spec["value"]
+            else:
+                fail(f"bridge.{name} 必须写 color 或 value")
+            rows.append(f"{indent}--SmartTheme{name}: {val} !important;")
+        return "\n".join(rows)
 
     lines = [
         "/* 由 design/tokens.json 生成，勿手改。生成器：scripts/gen-tokens.py */",
-        ":root {",
+        ":root, body {",
         block("light", "  "),
     ]
     for k, v in data["radius"].items():
@@ -85,11 +104,16 @@ def main() -> None:
         lines.append(f"  --fl-space-{k}: {v}px;")
     for k, v in data["size"].items():
         lines.append(f"  --fl-size-{k}: {v}px;")
+    for k, v in data["layout"].items():
+        lines.append(f"  --fl-layout-{k}: {v}px;")
     for k, v in data["type"].items():
         lines.append(
             f"  --fl-type-{k}-size: {v['size']}px;\n"
             f"  --fl-type-{k}-line: {v['line']}px;\n"
-            f"  --fl-type-{k}-weight: {v['weight']};"
+            f"  --fl-type-{k}-weight: {v['weight']};\n"
+            # 复合简写：CSS 的 font 简写不能拆成三个变量拼，必须先拼成一个值
+            f'  --fl-type-{k}: {v["weight"]} {v["size"]}px/{v["line"]}px '
+            f'"Segoe UI", "Selawik", system-ui, sans-serif;'
         )
     for k, v in data["motion"].items():
         lines.append(f"  --fl-motion-{k}: {v};")
@@ -102,13 +126,14 @@ def main() -> None:
     lines += [
         "}",
         "",
-        'html[data-fl-theme="dark"] {',
+        'html[data-fl-theme="dark"], html[data-fl-theme="dark"] body {',
         block("dark", "  "),
         "}",
         "",
         "/* 外壳未显式指定主题时跟随系统 */",
         "@media (prefers-color-scheme: dark) {",
-        '  html:not([data-fl-theme="light"]) {',
+        '  html:not([data-fl-theme="light"]),',
+        '  html:not([data-fl-theme="light"]) body {',
         block("dark", "    "),
         "  }",
         "}",
@@ -158,6 +183,8 @@ def main() -> None:
         dart.append(f"  static const double space{k[0].upper() + k[1:]} = {v}.0;")
     for k, v in data["size"].items():
         dart.append(f"  static const double {k} = {v}.0;")
+    for k, v in data["layout"].items():
+        dart.append(f"  static const double layout{k[0].upper() + k[1:]} = {v}.0;")
     dart += ["}", ""]
 
     DART_OUT.parent.mkdir(parents=True, exist_ok=True)

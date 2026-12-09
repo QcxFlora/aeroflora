@@ -181,7 +181,20 @@ class FluentDim {
   static const double spaceXxl = 24.0;
   static const double spaceXxxl = 32.0;
   static const double controlHeight = 32.0;
-  static const double titleBar = 48.0;
-  static const double navWidth = 280.0;
-  static const double listRow = 48.0;
+  static const double iconButton = 24.0;
+  static const double toggleWidth = 40.0;
+  static const double toggleHeight = 20.0;
+  static const double toggleKnob = 10.0;
+  static const double badgeHeight = 18.0;
+  static const double layoutTitleBar = 32.0;
+  static const double layoutCommandBar = 40.0;
+  static const double layoutNavRow = 48.0;
+  static const double layoutNavIndent = 48.0;
+  static const double layoutNavWidth = 320.0;
+  static const double layoutPagePadding = 24.0;
+  static const double layoutContentMax = 760.0;
+  static const double layoutMessageGap = 12.0;
+  static const double layoutMessagePad = 12.0;
+  static const double layoutAvatar = 32.0;
+  static const double layoutTabStrip = 48.0;
 }

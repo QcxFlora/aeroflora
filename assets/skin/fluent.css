@@ -1,46 +1,50 @@
-/* Aeroflora 皮肤：Windows 10（Fluent 2017 / UWP）渲染层
+/* Aeroflora 皮肤：Windows 10 桌面（Fluent 2017 / UWP）渲染层
  *
- * 依据（本地 docs/fluent/）：
+ * 依据（本地 docs/fluent/，逐条可查）：
  * - 字阶：Caption 12/16、Body 14/20、Body Strong 14/20·600、Subtitle 20/28、Title 28/36
- * - 控件：高 32、圆角 2、1px 描边；按钮填充 #E1E1E1、描边 #ADADAD
+ * - 控件：高 32、圆角 2、1px 描边；按钮填充 #E1E1E1、描边 #ADADAD、悬停 #E5F1FB
  * - 中性：窗口 #FFFFFF、Alt/栏 #F2F2F2、分隔 #E5E5E5、正文 #000、次要 #6E6E6E
  * - 强调：#0078D4，只用于选中、开关、链接、主按钮
- * - Win10 没有 Mica；Acrylic 只给浮出层（80% 底 + 30px 模糊）
+ * - Win10 没有 Mica；Acrylic 只给 chrome（标题栏/输入栏/抽屉/浮层），内容面不透明
  *
- * 纪律：本文件不写颜色/尺寸字面量，全部走 var(--fl-*)，值来自 design/tokens.json。
- * 结构：基础层（元素语义兜底）→ 角色层（data-fl）→ Win10 组件层。
+ * 纪律：本文件不写颜色/尺寸字面量，全部走 var(--fl-*)；值只来自 design/tokens.json。
+ * 分层：1 基础 → 2 角色（data-fl）→ 3 结构（酒馆骨架）→ 4 材质 → 5 修正。
  */
 
-/* ============ 1. 基础层 ============ */
-html { background: var(--fl-mica); color-scheme: light dark; }
+/* ============ 1. 基础层：元素语义兜底 ============ */
+html {
+  background: var(--fl-micaAlt);
+  color-scheme: light dark;
+  /* Win10 的正文永远是 14/20，不随容器放大 */
+  font-size: var(--fl-type-body-size);
+}
 
 body {
   margin: 0;
-  background: var(--fl-mica) !important;
-  color: var(--fl-textPrimary);
-  font-family: "Segoe UI", "Selawik", system-ui, -apple-system, sans-serif;
-  font-size: var(--fl-type-body-size);
-  line-height: var(--fl-type-body-line);
+  background: transparent !important;
+  color: var(--fl-textPrimary) !important;
+  font: var(--fl-type-body);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-::selection { background: var(--fl-selection); }
+::selection { background: var(--fl-selection); color: var(--fl-textPrimary); }
 
 a { color: var(--fl-accentText); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* Win10 焦点是实心矩形描边，不是圆角光环 */
+/* Win10 焦点：实心矩形描边 + 内侧 1px 反色，没有圆角光环 */
 :focus { outline: none; }
 :focus-visible {
   outline: 2px solid var(--fl-focusOuter);
-  outline-offset: 0;
+  outline-offset: -2px;
   box-shadow: inset 0 0 0 1px var(--fl-focusInner);
 }
 
-h1 { font: var(--fl-type-title); color: var(--fl-textPrimary); }
-h2 { font: var(--fl-type-subtitle); color: var(--fl-textPrimary); }
-h3, h4, h5, h6 { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
-small { color: var(--fl-textSecondary); }
+h1 { font: var(--fl-type-title); margin: 0 0 var(--fl-space-s); }
+h2 { font: var(--fl-type-subtitle); margin: 0 0 var(--fl-space-s); }
+h3, h4, h5, h6 { font: var(--fl-type-bodyStrong); margin: 0 0 var(--fl-space-xs); }
+small { font: var(--fl-type-caption); color: var(--fl-textSecondary); }
 b, strong { font-weight: 600; }
 
 code, pre, kbd, samp {
@@ -49,44 +53,45 @@ code, pre, kbd, samp {
   background: var(--fl-micaAlt);
   color: var(--fl-textPrimary);
 }
-pre { padding: var(--fl-space-m); overflow: auto; }
+pre { padding: var(--fl-space-m); overflow: auto; border: 1px solid var(--fl-divider); }
 code { padding: 0 3px; }
 
 hr { border: 0; border-top: 1px solid var(--fl-divider); margin: var(--fl-space-m) 0; }
+
 table { border-collapse: collapse; width: 100%; }
 th, td { padding: var(--fl-space-s) var(--fl-space-m); border-bottom: 1px solid var(--fl-divider); text-align: left; }
-th { font: var(--fl-type-bodyStrong); color: var(--fl-textPrimary); }
+th { font: var(--fl-type-bodyStrong); }
 
-/* 输入控件：高 32、圆角 2、1px #ADADAD，白底 */
+/* 文本输入：高 32、圆角 2、1px #ADADAD、白底；聚焦时描边变强调色 */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 textarea,
 select {
   min-height: var(--fl-size-controlHeight);
   padding: 0 var(--fl-space-s);
-  background: var(--fl-mica);
-  color: var(--fl-textPrimary);
-  border: 1px solid var(--fl-controlStroke);
-  border-radius: var(--fl-radius-control);
+  background: var(--fl-mica) !important;
+  color: var(--fl-textPrimary) !important;
+  border: 1px solid var(--fl-controlStroke) !important;
+  border-radius: var(--fl-radius-control) !important;
   font: var(--fl-type-body);
 }
-textarea { padding: var(--fl-space-xs) var(--fl-space-s); min-height: 80px; }
-input:hover, textarea:hover, select:hover { border-color: var(--fl-controlStrokeStrong); }
-input:focus, textarea:focus, select:focus { border-color: var(--fl-accent); }
-input::placeholder, textarea::placeholder { color: var(--fl-textTertiary); }
+textarea { padding: var(--fl-space-xs) var(--fl-space-s); }
+input:hover, textarea:hover, select:hover { border-color: var(--fl-controlStrokeStrong) !important; }
+input:focus, textarea:focus, select:focus { border-color: var(--fl-accent) !important; }
+input::placeholder, textarea::placeholder { color: var(--fl-textTertiary) !important; }
 input:disabled, textarea:disabled, select:disabled {
-  color: var(--fl-textDisabled);
-  background: var(--fl-controlFillDisabled);
-  border-color: var(--fl-divider);
+  color: var(--fl-textDisabled) !important;
+  background: var(--fl-controlFillDisabled) !important;
+  border-color: var(--fl-divider) !important;
 }
 
-/* 滚动条：Win10 是窄方条 */
-* { scrollbar-width: thin; scrollbar-color: var(--fl-controlStroke) var(--fl-micaAlt); }
+/* 滚动条：Win10 是 12px 方条，滑块带 2px 留白 */
+* { scrollbar-width: thin; scrollbar-color: var(--fl-controlStroke) transparent; }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: var(--fl-micaAlt); }
-::-webkit-scrollbar-thumb { background: var(--fl-controlStroke); border: 2px solid var(--fl-micaAlt); }
-::-webkit-scrollbar-thumb:hover { background: var(--fl-controlStrokeStrong); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--fl-controlStroke); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--fl-controlStrokeStrong); background-clip: padding-box; }
 
-/* ============ 2. 角色层（fluent.js 动态打标） ============ */
+/* ============ 2. 角色层：fluent.js 按语义打 data-fl ============ */
 [data-fl="button"] {
   min-height: var(--fl-size-controlHeight);
   padding: 0 var(--fl-space-m);
@@ -100,52 +105,47 @@ input:disabled, textarea:disabled, select:disabled {
   border-radius: var(--fl-radius-control);
   font: var(--fl-type-body);
   cursor: pointer;
+  transition: background var(--fl-motion-fast) var(--fl-motion-enter), border-color var(--fl-motion-fast) var(--fl-motion-enter);
 }
 [data-fl="button"]:hover { background: var(--fl-controlFillHover); border-color: var(--fl-accent); }
 [data-fl="button"]:active { background: var(--fl-controlFillPressed); }
-[data-fl="button"]:disabled { background: var(--fl-controlFillDisabled); color: var(--fl-textDisabled); }
+[data-fl="button"]:disabled { background: var(--fl-controlFillDisabled); color: var(--fl-textDisabled); border-color: var(--fl-divider); }
 
-[data-fl="card"] { background: var(--fl-cardFill); border: 1px solid var(--fl-cardStroke); border-radius: var(--fl-radius-overlay); }
+/* 内容卡片：Win10 列表卡片是直角 + 1px 分隔，不用投影 */
+[data-fl="card"] { background: var(--fl-cardFill); border: 1px solid var(--fl-cardStroke); border-radius: var(--fl-radius-small); }
 
-/* 浮出层：Win10 唯一允许模糊的地方 */
-[data-fl="popup"], [data-fl="menu"], [data-fl="dialog"] {
+/* 浮出层：Win10 唯一允许模糊的地方，4px 圆角 + 一层淡投影 */
+[data-fl="popup"], [data-fl="menu"] {
   background: var(--fl-flyoutFill);
   border: 1px solid var(--fl-flyoutStroke);
   border-radius: var(--fl-radius-overlay);
   box-shadow: var(--fl-elevation-flyout);
-  backdrop-filter: blur(30px) saturate(125%);
-  -webkit-backdrop-filter: blur(30px) saturate(125%);
   color: var(--fl-textPrimary);
 }
-html[data-fl-transparency="off"] [data-fl="popup"],
-html[data-fl-transparency="off"] [data-fl="menu"],
-html[data-fl-transparency="off"] [data-fl="dialog"] {
-  backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--fl-micaAlt);
-}
-
 [data-fl="scrim"] { background: var(--fl-smoke); }
 
-/* 列表行：48 高，选中是整行浅强调底 + 左侧 3px 强调条 */
+/* 列表行：48 高，选中 = 浅强调底 + 左侧 3px 强调条 */
 [data-fl="row"] {
   position: relative;
-  min-height: var(--fl-size-listRow);
+  min-height: var(--fl-layout-navRow);
   padding: 0 var(--fl-space-m);
   display: flex;
   align-items: center;
   color: var(--fl-textPrimary);
+  font: var(--fl-type-body);
 }
 [data-fl="row"]:hover { background: var(--fl-controlFillHover); }
-[data-fl="row"][aria-selected="true"], [data-fl="row"].selected { background: var(--fl-controlFillPressed); }
-[data-fl="row"][aria-selected="true"]::before, [data-fl="row"].selected::before {
+[data-fl="row"][aria-selected="true"], [data-fl="row"][aria-current="page"] { background: var(--fl-controlFillPressed); }
+[data-fl="row"][aria-selected="true"]::before, [data-fl="row"][aria-current="page"]::before {
   content: "";
   position: absolute; left: 0; top: 0; bottom: 0;
   width: 3px; background: var(--fl-accent);
 }
 
-/* 开关：40×20 胶囊，开启是强调色 */
+/* 开关：40×20，开 = 强调色 */
 [data-fl="toggle"] {
   appearance: none;
-  width: 40px; height: 20px;
+  width: var(--fl-size-toggleWidth); height: var(--fl-size-toggleHeight);
   border-radius: var(--fl-radius-pill);
   background: var(--fl-mica);
   border: 2px solid var(--fl-controlStrokeStrong);
@@ -154,13 +154,16 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
 [data-fl="toggle"]::after {
   content: "";
   position: absolute; top: 50%; left: 2px;
-  width: 10px; height: 10px; margin-top: -5px;
+  width: var(--fl-size-toggleKnob); height: var(--fl-size-toggleKnob);
+  margin-top: calc(var(--fl-size-toggleKnob) / -2);
   border-radius: 50%; background: var(--fl-textSecondary);
+  transition: left var(--fl-motion-fast) var(--fl-motion-enter);
 }
 [data-fl="toggle"]:checked { background: var(--fl-accent); border-color: var(--fl-accent); }
 [data-fl="toggle"]:checked::after { left: auto; right: 2px; background: var(--fl-textOnAccent); }
 
-[data-fl="slider"] { appearance: none; height: 32px; background: transparent; }
+/* 滑块：Win10 是 4px 轨道 + 12×20 方块拇指 */
+[data-fl="slider"] { appearance: none; height: var(--fl-size-controlHeight); background: transparent; }
 [data-fl="slider"]::-webkit-slider-runnable-track { height: 4px; background: var(--fl-controlStroke); }
 [data-fl="slider"]::-webkit-slider-thumb {
   appearance: none; width: 12px; height: 20px; margin-top: -8px;
@@ -169,7 +172,7 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
 
 [data-fl="avatar"] { border-radius: 0; object-fit: cover; }
 [data-fl="badge"] {
-  min-height: 18px; padding: 0 var(--fl-space-xs);
+  min-height: var(--fl-size-badgeHeight); padding: 0 var(--fl-space-xs);
   display: inline-flex; align-items: center;
   font: var(--fl-type-caption);
   background: var(--fl-micaAlt);
@@ -181,84 +184,181 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
   border: 1px solid var(--fl-divider);
   border-left: 3px solid var(--fl-accent);
   background: var(--fl-micaAlt);
+  font: var(--fl-type-body);
 }
 
-/* ============ 3. Win10 组件层（酒馆结构） ============ */
-/* 顶栏：48 高，#F2F2F2，底部 1px 分隔；图标 32×32 / 15px */
+/* ============ 3. 结构层：把酒馆的骨架换成 Windows 窗口 ============ */
+/* 壳：标题栏在最上，内容是滚动区，输入栏钉在底 */
+#sheld {
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* 标题栏：32px，左侧应用名，图标 32×32 方形按钮 */
 #top-bar, #top-settings-holder {
-  min-height: var(--fl-size-titleBar);
-  background: var(--fl-micaAlt) !important;
+  min-height: var(--fl-layout-titleBar);
+  height: var(--fl-layout-titleBar);
+  background: transparent !important;
   border-bottom: 1px solid var(--fl-divider) !important;
-  color: var(--fl-textPrimary) !important;
+  display: flex !important;
+  align-items: center;
+  padding: 0 var(--fl-space-xs) 0 var(--fl-space-m) !important;
+  gap: var(--fl-space-xs);
 }
 #top-settings-holder .drawer-icon, #top-bar .drawer-icon {
   width: var(--fl-size-controlHeight) !important;
   height: var(--fl-size-controlHeight) !important;
   min-width: var(--fl-size-controlHeight) !important;
-  font-size: 15px !important;
+  font-size: var(--fl-type-body-size) !important;
   line-height: var(--fl-size-controlHeight) !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  color: var(--fl-textPrimary) !important;
-  background: transparent;
+  color: var(--fl-textSecondary) !important;
+  background: transparent !important;
   border: 0 !important;
+  border-radius: var(--fl-radius-control) !important;
 }
 #top-settings-holder .drawer-icon:hover, #top-bar .drawer-icon:hover {
   background: var(--fl-controlFillHover) !important;
+  color: var(--fl-textPrimary) !important;
 }
 #top-settings-holder .drawer-icon.openIcon { color: var(--fl-accent) !important; }
 
-/* 左侧抽屉：Win10 导航面板 #F2F2F2，直角 */
-#left-nav-panel, .drawer-content, #WorldInfo, #floatingPrompt, #cfgConfig {
-  background: var(--fl-micaAlt) !important;
-  border-right: 1px solid var(--fl-divider);
-  color: var(--fl-textPrimary) !important;
+#chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 酒馆自己用 max-height: calc(100vh - 顶栏 - 输入栏) 卡高度，和 flex 叠加会露出底部空白 */
+  max-height: none !important;
+  bottom: auto !important;
+  overflow-y: auto;
+  background: var(--fl-mica) !important;
+  padding: var(--fl-space-s) 0 !important;
+  scroll-padding-top: var(--fl-space-m);
 }
 
-/* 聊天：Win10 是平面列表，不是气泡卡片 */
-#chat { background: var(--fl-mica) !important; }
+/* 消息行：桌面密度——上下 12、左右 24，行间 1px 分隔；不是聊天气泡 */
 #chat .mes {
-  margin: 0 !important;
-  padding: var(--fl-space-m) var(--fl-space-l) !important;
+  margin: 0 auto !important;
+  padding: var(--fl-layout-messagePad) var(--fl-layout-pagePadding) !important;
+  max-width: var(--fl-layout-contentMax);
+  width: 100%;
+  box-sizing: border-box;
   background: transparent !important;
   border: 0 !important;
   border-bottom: 1px solid var(--fl-divider) !important;
-  color: var(--fl-textPrimary);
+  color: var(--fl-textPrimary) !important;
+  box-shadow: none !important;
 }
-#chat .mes[is_user="true"] { background: var(--fl-micaAlt) !important; justify-content: flex-end !important; }
-#chat .mes .mes_block { max-width: 100%; padding: 0 !important; background: transparent !important; border: 0 !important; }
-#chat .ch_name { font: var(--fl-type-caption); font-weight: 600; color: var(--fl-textSecondary); }
-#chat .mes_text { font: var(--fl-type-body); color: var(--fl-textPrimary); }
+#chat .mes:hover { background: var(--fl-layer) !important; }
+#chat .mes[is_user="true"] { background: transparent !important; }
+#chat .mes[is_system="true"] { background: var(--fl-micaAlt) !important; }
 
-/* 发送栏：48 高，#F2F2F2，白底方输入框 + 强调色方形按钮 */
-#send_form {
-  background: var(--fl-micaAlt) !important;
+#chat .mes .mes_block { max-width: 100%; padding: 0 !important; background: transparent !important; border: 0 !important; }
+/* 名字：Caption 12/16 600，次要色，全大写间距是 Win10 列表组的做法 */
+#chat .ch_name {
+  font: var(--fl-type-bodyStrong) !important;
+  font-size: var(--fl-type-caption-size) !important;
+  line-height: var(--fl-type-caption-line) !important;
+  color: var(--fl-textSecondary) !important;
+  margin-bottom: var(--fl-space-xs) !important;
+}
+#chat .mes_text { font: var(--fl-type-body) !important; color: var(--fl-textPrimary) !important; }
+#chat .mes_text q, #chat .mes_text em { color: var(--fl-accentText) !important; }
+#chat .mesAvatarWrapper .avatar, #chat .avatar {
+  width: var(--fl-layout-avatar) !important;
+  height: var(--fl-layout-avatar) !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--fl-divider) !important;
+  object-fit: cover;
+}
+#chat .mes .mes_buttons { opacity: 0; transition: opacity var(--fl-motion-fast) linear; }
+#chat .mes:hover .mes_buttons { opacity: 1; }
+#chat .mes .mes_buttons .mes_button {
+  width: var(--fl-size-iconButton); height: var(--fl-size-iconButton);
+  min-height: var(--fl-size-iconButton);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fl-textSecondary);
+  border-radius: var(--fl-radius-control);
+}
+#chat .mes .mes_buttons .mes_button:hover { background: var(--fl-controlFill); color: var(--fl-textPrimary); }
+
+/* 输入栏：玻璃 chrome，输入框 32 高，发送是强调色方块 */
+#form_sheld, #send_form {
+  flex: 0 0 auto;
+  background: transparent !important;
   border-top: 1px solid var(--fl-divider) !important;
-  padding: var(--fl-space-s) var(--fl-space-m);
+  padding: var(--fl-space-s) var(--fl-layout-pagePadding) !important;
+  gap: var(--fl-space-s);
+  align-items: flex-end;
 }
 #send_textarea {
   min-height: var(--fl-size-controlHeight) !important;
+  max-height: 40vh;
+  padding: var(--fl-space-xs) var(--fl-space-m) !important;
   background: var(--fl-mica) !important;
   border: 1px solid var(--fl-controlStroke) !important;
   border-radius: var(--fl-radius-control) !important;
   color: var(--fl-textPrimary) !important;
   font: var(--fl-type-body) !important;
+  resize: none;
 }
 #send_textarea:focus { border-color: var(--fl-accent) !important; }
-#send_form .menu_button_icon, #send_form #send_but, #send_form .mes_send {
+#send_form .menu_button_icon, #send_form #send_but, #send_form .mes_send, #send_form .mes_stop {
   width: var(--fl-size-controlHeight) !important;
   height: var(--fl-size-controlHeight) !important;
   min-width: var(--fl-size-controlHeight) !important;
   padding: 0 !important;
-  font-size: 15px !important;
   border-radius: var(--fl-radius-control) !important;
 }
-#send_but { background: var(--fl-accent) !important; color: var(--fl-textOnAccent) !important; }
-#send_but:hover { background: var(--fl-accentHover) !important; }
-#send_form .fa-solid, #send_form i { font-size: 15px !important; }
+#send_but { background: var(--fl-accent) !important; border-color: var(--fl-accent) !important; color: var(--fl-textOnAccent) !important; }
+#send_but:hover { background: var(--fl-accentHover) !important; border-color: var(--fl-accentHover) !important; }
+#send_but:active { background: var(--fl-accentPressed) !important; }
+#send_form .fa-solid, #send_form i { font-size: var(--fl-type-body-size) !important; }
 
-/* 菜单按钮：Win10 方形按钮 */
+/* 抽屉：320 宽的面板，左缘 1px 分隔，条目 48 高 */
+#left-nav-panel, #right-nav-panel, #options,
+#WorldInfo, #floatingPrompt, #cfgConfig, #character_popup {
+  width: var(--fl-layout-navWidth);
+  max-width: 92vw;
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--fl-divider) !important;
+  color: var(--fl-textPrimary) !important;
+}
+#left-nav-panel .drawer-item, #right-nav-panel .drawer-item,
+.drawer-content .drawer-item, #options .inline-drawer-toggle {
+  min-height: var(--fl-layout-navRow);
+  display: flex; align-items: center;
+  padding-left: var(--fl-space-m);
+  position: relative;
+  font: var(--fl-type-body);
+  border-bottom: 1px solid var(--fl-divider);
+}
+#left-nav-panel .drawer-item:hover, .drawer-content .drawer-item:hover { background: var(--fl-controlFillHover); }
+#left-nav-panel .drawer-item.selected,
+.drawer-content .drawer-item.selected { background: var(--fl-controlFillPressed); }
+#left-nav-panel .drawer-item.selected::before,
+.drawer-content .drawer-item.selected::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--fl-accent);
+}
+
+/* 浮出层：4px 圆角 + 细描边，标题用 Subtitle 20/28 */
+.popup, dialog, .dialogue_popup {
+  background: var(--fl-flyoutFill) !important;
+  border: 1px solid var(--fl-flyoutStroke) !important;
+  border-radius: var(--fl-radius-overlay) !important;
+  box-shadow: var(--fl-elevation-flyout) !important;
+  color: var(--fl-textPrimary) !important;
+  padding: var(--fl-space-l) !important;
+}
+.popup h3, dialog h3, .dialogue_popup h3 { font: var(--fl-type-subtitle) !important; margin: 0 0 var(--fl-space-m) !important; }
+
+/* 按钮：Win10 方形按钮（可点区域就是 32 高） */
 .menu_button, .menu_button_icon, .interactable {
   min-height: var(--fl-size-controlHeight) !important;
   border-radius: var(--fl-radius-control) !important;
@@ -266,113 +366,74 @@ html[data-fl-transparency="off"] [data-fl="dialog"] {
   border: 1px solid var(--fl-controlStroke) !important;
   color: var(--fl-textPrimary) !important;
   font: var(--fl-type-body) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--fl-space-m);
 }
 .menu_button:hover, .menu_button_icon:hover {
   background: var(--fl-controlFillHover) !important;
   border-color: var(--fl-accent) !important;
 }
 
-/* 浮出层 */
+/* ============ 4. 材质层：Windows 10 Acrylic ============
+ * Windows 的辨识度 = 毛玻璃 chrome + 扁平面层。
+ * 规则：mica 底 + 模糊 30px + 饱和 125% + 2% 噪点；只给 chrome。
+ * 桌面壁纸垫在最底层，否则玻璃后面什么都没有，糊出来一片死色。
+ */
+html {
+  background: linear-gradient(135deg, var(--fl-wallpaperA), var(--fl-wallpaperB)) fixed !important;
+  background-size: cover !important;
+}
+body { background: transparent !important; }
+
+#top-bar, #top-settings-holder, #form_sheld, #send_form,
+#left-nav-panel, #right-nav-panel, #options, .drawer-content {
+  background-color: var(--fl-acrylicTint) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
+  backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
+}
 .popup, dialog, .dialogue_popup {
-  background: var(--fl-flyoutFill) !important;
-  border: 1px solid var(--fl-flyoutStroke) !important;
-  border-radius: var(--fl-radius-overlay) !important;
-  box-shadow: var(--fl-elevation-flyout) !important;
-  color: var(--fl-textPrimary) !important;
-  backdrop-filter: blur(30px) saturate(125%);
-  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
+  backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
 }
 
-/* ST 自带主题变量：对齐到 Win10 令牌 */
-body {
-  --SmartThemeBodyColor: var(--fl-textPrimary);
-  --SmartThemeEmColor: var(--fl-textSecondary);
-  --SmartThemeQuoteColor: var(--fl-textSecondary);
-  --SmartThemeBlurTintColor: var(--fl-micaAlt);
-  --SmartThemeChatTintColor: var(--fl-mica);
-  --SmartThemeUserMesBlurTintColor: var(--fl-micaAlt);
-  --SmartThemeBotMesBlurTintColor: var(--fl-mica);
-  --SmartThemeShadowColor: transparent;
-  --SmartThemeBorderColor: var(--fl-divider);
+/* 透明效果关闭时：Win10 回退到实色，不允许"半透明半模糊" */
+html[data-fl-transparency="off"] #top-bar,
+html[data-fl-transparency="off"] #top-settings-holder,
+html[data-fl-transparency="off"] #form_sheld,
+html[data-fl-transparency="off"] #send_form,
+html[data-fl-transparency="off"] #left-nav-panel,
+html[data-fl-transparency="off"] #right-nav-panel,
+html[data-fl-transparency="off"] #options,
+html[data-fl-transparency="off"] .drawer-content,
+html[data-fl-transparency="off"] .popup,
+html[data-fl-transparency="off"] dialog,
+html[data-fl-transparency="off"] .dialogue_popup {
+  background-color: var(--fl-micaAlt) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
+
+/* ============ 5. 修正层：酒馆自带的强样式 ============ */
+/* 酒馆把很多面板做成圆角+阴影+高饱和 tint，这里统一压平 */
+#chat, #chat_background, #sheld, .drawer-content, .popup, .mes {
+  border-radius: 0 !important;
+}
+#chat .mes { border-radius: 0 !important; box-shadow: none !important; }
+
+/* 酒馆的背景图/渐变会盖掉我们的 mica，全部关掉，只留壁纸在最底 */
+#bg1, #bg_custom, #bg_template { display: none !important; }
+
+/* 徽标、状态点等零散装饰：保持 Win10 的直角与 1px */
+#chat .mes .mes_text img { border-radius: 0 !important; }
+#chat .mes .mes_text code { background: var(--fl-micaAlt) !important; border: 1px solid var(--fl-divider); }
+
+/* 顶栏右侧的动作图标与酒馆的 #top-bar 内边距冲突时，统一交给 flex */
+#top-bar > *, #top-settings-holder > * { flex: 0 0 auto; }
+#top-bar .fillUnderscore, #top-settings-holder::before { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
-}
-
-/* ============ 5. 材质层：Windows Acrylic ============
- * Windows 的辨识度 = 毛玻璃 chrome + 扁平面层。
- * 规则：tint 72% + blur 30px + saturate 125% + 2% 噪点；
- *       只给顶栏、输入栏、抽屉、浮层；聊天内容区保持不透明，保证正文对比度。
- */
-html, body {
-  background: linear-gradient(135deg, var(--fl-wallpaperA), var(--fl-wallpaperB)) fixed !important;
-}
-#chat { background: var(--fl-mica) !important; }
-
-#top-bar, #top-settings-holder, #send_form, #left-nav-panel, .drawer-content,
-.popup, dialog, .dialogue_popup {
-  background-color: var(--fl-acrylicTint) !important;
-  background-image: none !important;
-  backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
-  -webkit-backdrop-filter: blur(var(--fl-material-blur)) saturate(var(--fl-material-saturate)) !important;
-  border-color: var(--fl-acrylicStroke) !important;
-}
-#send_form { border-top: 1px solid var(--fl-acrylicStroke) !important; }
-#top-bar, #top-settings-holder { border-bottom: 1px solid var(--fl-acrylicStroke) !important; }
-
-/* 浮层再压一层描边与阴影：Acrylic 之上要有边界，否则糊在内容里 */
-#left-nav-panel, .drawer-content { border-right: 1px solid var(--fl-acrylicStroke) !important; }
-.popup, dialog, .dialogue_popup { border: 1px solid var(--fl-acrylicStroke) !important; }
-
-/* 关闭透明效果时的回退：Win10 在「设置 → 个性化 → 颜色 → 透明效果」关闭时就是实色 */
-html[data-fl-transparency="off"] #top-bar,
-html[data-fl-transparency="off"] #top-settings-holder,
-html[data-fl-transparency="off"] #send_form,
-html[data-fl-transparency="off"] #left-nav-panel,
-html[data-fl-transparency="off"] .drawer-content,
-html[data-fl-transparency="off"] .popup,
-html[data-fl-transparency="off"] dialog {
-  background-image: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background-color: var(--fl-micaAlt) !important;
-}
-
-/* ============ 6. Win10 结构层：让"这是一扇 Windows 窗口"成立 ============ */
-/* 标题栏：Windows 应用必有一条。用伪元素挂在顶栏上，不动酒馆的 DOM。
-   左侧应用名（12px 600，次要色），右侧留给原有图标。 */
-#top-settings-holder { position: relative; align-items: center; }
-#top-settings-holder::before {
-  content: "SillyTavern";
-  flex: 0 0 auto;
-  padding: 0 var(--fl-space-l) 0 var(--fl-space-m);
-  font: 600 var(--fl-type-caption-size)/var(--fl-size-titleBar) "Segoe UI", system-ui, sans-serif;
-  color: var(--fl-textSecondary);
-  letter-spacing: 0.01em;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-/* 内容面：整块不透明，chrome 才是玻璃。这样滚动时玻璃底下有东西可糊 */
-#chat, #chat_background { background: var(--fl-mica) !important; }
-
-/* 消息行：Win10 的列表密度——上下 12、左右 16，名字小一号 */
-#chat .mes { padding: var(--fl-space-m) var(--fl-space-l) !important; }
-#chat .mes .ch_name { font-size: var(--fl-type-caption-size) !important; color: var(--fl-textSecondary) !important; }
-
-/* 发送栏：56 高，玻璃，方形强调按钮 */
-#send_form { min-height: 56px; align-items: center; }
-#send_textarea { border-radius: var(--fl-radius-control) !important; }
-
-/* 抽屉里的条目按 48 高排，选中左侧 3px 强调条（Win10 导航面板） */
-#left-nav-panel .drawer-item, .drawer-content .drawer-item {
-  min-height: var(--fl-size-listRow);
-  display: flex; align-items: center;
-  padding-left: var(--fl-space-m);
-  position: relative;
-}
-#left-nav-panel .drawer-item.selected::before, .drawer-content .drawer-item.selected::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
-  width: 3px; background: var(--fl-accent);
 }
